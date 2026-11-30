@@ -1452,11 +1452,14 @@
             return toBnDigits(formatted);
         }
 
-        function togglePlayAudio(uid) {
+        const streamingBlobCache = {};
+
+        async function togglePlayAudio(uid) {
             const audio = document.getElementById(`audio-el-${uid}`);
             const btn = document.getElementById(`play-btn-${uid}`);
             if (!audio) return;
 
+            // অন্য কোনো অডিও চলতে থাকলে তা বন্ধ করা
             document.querySelectorAll('audio').forEach((otherAudio) => {
                 if (otherAudio !== audio && !otherAudio.paused) {
                     otherAudio.pause();
@@ -1466,18 +1469,67 @@
                 }
             });
 
-            if (audio.paused) {
-                audio.play().then(() => {
-                    if (btn) btn.innerHTML = SVG_PAUSE;
-                }).catch(() => {
-                    alert("অডিওটি চালাতে ইন্টারনেট চালু করুন অথবা ডানপাশের ডাউনলোড বাটনে চেপে অফলাইনে সেভ করে নিন।");
-                });
-            } else {
+            if (!audio.paused) {
                 audio.pause();
                 if (btn) btn.innerHTML = SVG_PLAY;
+                return;
+            }
+
+            if (btn) btn.innerHTML = SVG_SPINNER;
+            const rawUrl = audio.getAttribute('src') || '';
+
+            // আগে থেকেই র‍্যামে Blob তৈরি করা থাকলে সেটি ব্যবহার করা
+            if (streamingBlobCache[rawUrl]) {
+                audio.src = streamingBlobCache[rawUrl];
+            }
+
+            try {
+                await audio.play();
+                if (btn) btn.innerHTML = SVG_PAUSE;
+            } catch (directErr) {
+                // অ্যান্ড্রয়েড WebView সরাসরি GitHub .opus স্ট্রিম করতে না পারলে Fetch -> Blob দিয়ে প্লে করা
+                if (!navigator.onLine) {
+                    if (btn) btn.innerHTML = SVG_PLAY;
+                    alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড বাটনে চেপে অফলাইনে সেভ করে নিন।");
+                    return;
+                }
+
+                try {
+                    const fetchTargets = [
+                        rawUrl,
+                        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rawUrl)}`,
+                        `https://corsproxy.io/?url=${encodeURIComponent(rawUrl)}`
+                    ];
+
+                    let audioBlob = null;
+                    for (const target of fetchTargets) {
+                        if (!target || target.startsWith('blob:')) continue;
+                        try {
+                            const res = await fetch(target);
+                            if (res.ok) {
+                                const b = await res.blob();
+                                if (b && b.size > 1000) {
+                                    audioBlob = new Blob([b], { type: 'audio/ogg; codecs=opus' });
+                                    break;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    if (!audioBlob) throw new Error("Audio stream failed");
+
+                    const blobUrl = URL.createObjectURL(audioBlob);
+                    streamingBlobCache[rawUrl] = blobUrl;
+                    audio.src = blobUrl;
+                    audio.load();
+                    await audio.play();
+                    if (btn) btn.innerHTML = SVG_PAUSE;
+                } catch (fallbackErr) {
+                    if (btn) btn.innerHTML = SVG_PLAY;
+                    alert("অডিওটি প্লে করা যাচ্ছে না। ডানপাশের ডাউনলোড বাটনে চেপে অফলাইনে সেভ করে শুনুন।");
+                }
             }
         }
-
         function seekAudioStep(uid, deltaSeconds) {
             const audio = document.getElementById(`audio-el-${uid}`);
             if (!audio) return;
