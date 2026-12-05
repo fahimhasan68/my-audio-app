@@ -118,9 +118,10 @@
         }
 
         body.fullscreen-reading main {
-            padding: 4px !important;
+            padding: 0 !important;
             height: 100vh !important;
-            background-color: #fcfcf9;
+            overflow: hidden !important;
+            background-color: #1e1f22;
         }
 
         body.fullscreen-reading .article-card-item:not(.is-open) {
@@ -129,8 +130,27 @@
 
         body.fullscreen-reading .article-card-item.is-open {
             margin-bottom: 0 !important;
-            border-radius: 8px !important;
-            border-left-width: 3px !important;
+            border-radius: 0 !important;
+            border: none !important;
+            height: 100vh !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        body.fullscreen-reading .article-card-item.is-open details {
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        body.fullscreen-reading .article-card-item.is-open summary {
+            display: none !important;
+        }
+
+        body.fullscreen-reading .article-card-item.is-open .article-content-body {
+            flex: 1 !important;
+            overflow-y: auto !important;
+            height: 100% !important;
         }
 
         body.forced-landscape {
@@ -145,10 +165,11 @@
             z-index: 9999 !important;
         }
 
-        body.forced-landscape main {
+        body.forced-landscape main,
+        body.forced-landscape .article-card-item.is-open {
             width: 100vh !important;
             height: 100vw !important;
-            padding: 6px 12px !important;
+            padding: 0 !important;
         }
 
         .tab-section {
@@ -470,150 +491,188 @@
             color: var(--text-muted);
         }
 
-        /* PDF রিডার স্পেশাল কন্টেইনার ও লোডিং প্রগ্রেস বার */
+        /* মিনিমালিস্ট Foxit/Acrobat স্টাইল PDF রিডার */
         .pdf-reader-wrapper {
-            background: #2b2d30;
-            border-top: 1px solid var(--border-subtle);
-            padding: 8px 4px 24px 4px;
-            min-height: 85vh;
+            background: #1e1f22;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
             position: relative;
+            overflow: hidden;
         }
 
-        .pdf-top-toolbar {
-            position: sticky;
-            top: 4px;
-            z-index: 45;
+        .pdf-minimal-bar {
+            flex-shrink: 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
-            background: rgba(15, 48, 34, 0.96);
-            border: 1.5px solid var(--gold-main);
-            border-radius: 10px;
-            padding: 6px 8px;
-            margin: 0 4px 10px 4px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-            color: var(--gold-text);
+            background: rgba(24, 24, 27, 0.94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 7px 10px;
+            color: #f4f4f5;
+            z-index: 45;
+            gap: 8px;
         }
 
-        .pdf-page-controls {
+        .pdf-page-pill {
             display: inline-flex;
             align-items: center;
             gap: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 3px 8px;
+            border-radius: 6px;
             font-size: 12px;
-            font-weight: bold;
+            color: #e4e4e7;
         }
 
         .pdf-page-input {
-            width: 46px;
-            padding: 3px 4px;
-            border-radius: 5px;
-            border: 1px solid var(--gold-main);
-            background: #ffffff;
-            color: var(--green-dark);
+            width: 42px;
+            padding: 2px 3px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #27272a;
+            color: #ffffff;
             font-weight: bold;
             text-align: center;
-            font-size: 12.5px;
+            font-size: 12px;
+            outline: none;
         }
 
-        .pdf-tool-btn {
-            background: rgba(255, 255, 255, 0.12);
-            color: var(--gold-text);
-            border: 1px solid var(--gold-main);
+        .pdf-min-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pdf-min-btn {
+            background: rgba(255, 255, 255, 0.09);
+            color: #f4f4f5;
+            border: none;
             border-radius: 6px;
-            padding: 4px 8px;
+            height: 30px;
+            padding: 0 9px;
             font-size: 12px;
-            font-weight: bold;
+            font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            transition: background 0.15s;
         }
 
-        .pdf-tool-btn:active,
-        .pdf-tool-btn.active-mode {
+        .pdf-min-btn:active,
+        .pdf-min-btn.active-mode {
             background: var(--gold-main);
-            color: var(--green-dark);
+            color: #18181b;
+        }
+
+        .pdf-zoom-badge {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(24, 24, 27, 0.85);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            z-index: 50;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .pdf-zoom-badge.visible {
+            opacity: 1;
         }
 
         .pdf-loader-card {
-            max-width: 340px;
-            margin: 40px auto;
-            background: rgba(15, 48, 34, 0.95);
-            border: 1.5px solid var(--gold-main);
+            max-width: 320px;
+            margin: 60px auto;
+            background: #27272a;
+            border: 1px solid rgba(212, 175, 55, 0.5);
             border-radius: 12px;
             padding: 20px 16px;
             text-align: center;
             color: var(--gold-text);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
         }
 
         .pdf-progress-track {
             width: 100%;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.15);
+            height: 6px;
+            background: rgba(255, 255, 255, 0.12);
             border-radius: 10px;
             overflow: hidden;
             margin: 12px 0 8px 0;
-            border: 1px solid rgba(212, 175, 55, 0.4);
         }
 
         .pdf-progress-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, var(--gold-main), #fde047);
+            background: var(--gold-main);
             transition: width 0.2s ease;
         }
 
+        /* 2D প্যানিং ও পিঞ্চ-জুমের জন্য স্ক্রল কন্টেইনার */
         .pdf-pages-viewport {
+            flex: 1;
             width: 100%;
-            overflow-x: auto;
+            height: 100%;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
+            padding: 10px 6px 40px 6px;
+            position: relative;
+        }
+
+        .pdf-zoom-stage {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 10px;
-            padding-bottom: 20px;
+            min-width: 100%;
+            width: max-content;
+            margin: 0 auto;
+            transform-origin: 0 0;
+            will-change: transform;
         }
 
         .pdf-iframe-viewer {
             width: 100%;
-            height: calc(100vh - 65px);
+            height: 100%;
             border: none;
             background: #ffffff;
-            border-radius: 6px;
             display: block;
-        }
-
-        body.forced-landscape .pdf-iframe-viewer {
-            height: calc(100vw - 65px);
         }
 
         .pdf-page-canvas-box {
             background: #ffffff;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
             position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 220px;
-            width: 100%;
-            max-width: 100%;
+            flex-shrink: 0;
         }
 
         .pdf-page-canvas-box canvas {
             display: block;
-            max-width: none;
         }
 
         .pdf-page-num-tag {
             position: absolute;
             bottom: 6px;
             right: 8px;
-            background: rgba(22, 68, 49, 0.82);
-            color: var(--gold-text);
-            font-size: 10.5px;
-            padding: 2px 7px;
+            background: rgba(24, 24, 27, 0.72);
+            color: #e4e4e7;
+            font-size: 10px;
+            padding: 2px 6px;
             border-radius: 4px;
             pointer-events: none;
         }
@@ -1248,7 +1307,7 @@
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
         const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v3";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v15";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v16";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1271,7 +1330,7 @@
         const SVG_SPINNER = `<svg class="spin-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
         const SVG_CHECK = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
         const SVG_TRASH = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
-        const SVG_ROTATE_PHONE = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16.47 2.53a9 9 0 0 1 5 5"/><polyline points="21 3 21.5 7.5 17 7"/><path d="M7.53 21.47a9 9 0 0 1-5-5"/><polyline points="3 21 2.5 16.5 7 17"/><rect x="7" y="5" width="10" height="14" rx="2" transform="rotate(-35 12 12)"/></svg>`;
+        const SVG_ROTATE_PHONE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16.47 2.53a9 9 0 0 1 5 5"/><polyline points="21 3 21.5 7.5 17 7"/><path d="M7.53 21.47a9 9 0 0 1-5-5"/><polyline points="3 21 2.5 16.5 7 17"/><rect x="7" y="5" width="10" height="14" rx="2" transform="rotate(-35 12 12)"/></svg>`;
 
         const BD_DISTRICTS = [
             { bn: "খুলনা", en: "Khulna" }, { bn: "ঢাকা", en: "Dhaka" },
@@ -1424,26 +1483,6 @@
             localStorage.setItem('user_offline_audio_list_v3', JSON.stringify(list));
         }
 
-        function base64ToPlayableUrl(base64Str, mimeType = 'audio/ogg; codecs=opus') {
-            let clean = String(base64Str).replace(/\s/g, '');
-            if (clean.startsWith('data:')) {
-                clean = clean.split(',')[1] || '';
-            }
-            const byteCharacters = atob(clean);
-            const byteArrays = [];
-            for (let offset = 0; offset < byteCharacters.length; offset += 1024) {
-                const slice = byteCharacters.slice(offset, offset + 1024);
-                const byteNumbers = new Array(slice.length);
-                for (let i = 0; i < slice.length; i++) {
-                    byteNumbers[i] = slice.charCodeAt(i);
-                }
-                byteArrays.push(new Uint8Array(byteNumbers));
-            }
-            const blob = new Blob(byteArrays, { type: mimeType });
-            return URL.createObjectURL(blob);
-        }
-
-        // মিনিমালিস্ট অডিও প্লেয়ার ফাংশনসমূহ
         function formatAudioTime(seconds) {
             if (!seconds || isNaN(seconds) || !isFinite(seconds)) return "০:০০";
             const mins = Math.floor(seconds / 60);
@@ -1454,12 +1493,12 @@
 
         const streamingBlobCache = {};
 
+        // দ্রুত ও ব্লক-মুক্ত অডিও প্লেব্যাক (১-২ সেকেন্ডেই প্লে হবে)
         async function togglePlayAudio(uid) {
             const audio = document.getElementById(`audio-el-${uid}`);
             const btn = document.getElementById(`play-btn-${uid}`);
             if (!audio) return;
 
-            // অন্য কোনো অডিও চলতে থাকলে তা বন্ধ করা
             document.querySelectorAll('audio').forEach((otherAudio) => {
                 if (otherAudio !== audio && !otherAudio.paused) {
                     otherAudio.pause();
@@ -1476,61 +1515,69 @@
             }
 
             if (btn) btn.innerHTML = SVG_SPINNER;
-            const currentSrc = audio.currentSrc || audio.getAttribute('src') || '';
+            const rawUrl = audio.getAttribute('src') || '';
 
             try {
-                // ১. সরাসরি প্লে করার চেষ্টা (Local file URI বা MP3/Opus স্ট্রিম)
+                if (audio.readyState === 0) {
+                    audio.load();
+                }
                 await audio.play();
                 if (btn) btn.innerHTML = SVG_PAUSE;
                 return;
-            } catch (directErr) {
-                console.warn("Direct play failed, trying fallback:", directErr);
+            } catch (firstErr) {
+                console.warn("First play attempt failed, retrying native load:", firstErr);
             }
 
-            // ২. অফলাইন ফাইল যদি convertFileSrc দিয়ে না চলে, তবে Blob দিয়ে চেষ্টা
-            if (currentSrc.includes('_capacitor_file_') || currentSrc.startsWith('file://')) {
-                try {
-                    const res = await fetch(currentSrc);
-                    const b = await res.blob();
-                    const mime = currentSrc.toLowerCase().endsWith('.mp3') ? 'audio/mpeg' : 'audio/ogg; codecs=opus';
-                    const blobUrl = URL.createObjectURL(new Blob([b], { type: mime }));
-                    audio.src = blobUrl;
+            // GitHub 302 Redirect দেরিতে রেসপন্স করলে নেটিভ রিলোড
+            try {
+                await new Promise((resolve, reject) => {
+                    const onCanPlay = () => {
+                        cleanup();
+                        resolve();
+                    };
+                    const onErr = (e) => {
+                        cleanup();
+                        reject(e);
+                    };
+                    const cleanup = () => {
+                        audio.removeEventListener('canplay', onCanPlay);
+                        audio.removeEventListener('error', onErr);
+                    };
+                    audio.addEventListener('canplay', onCanPlay, { once: true });
+                    audio.addEventListener('error', onErr, { once: true });
+                    audio.src = rawUrl;
                     audio.load();
-                    await audio.play();
-                    if (btn) btn.innerHTML = SVG_PAUSE;
-                    return;
-                } catch (localErr) {
-                    if (btn) btn.innerHTML = SVG_PLAY;
-                    alert("আপনার ফোনের মিডিয়া প্লেয়ার এই .opus ফাইলটি সাপোর্ট করছে না। অনুগ্রহ করে অডিওগুলো .mp3 ফরম্যাটে আপলোড করুন।");
-                    return;
-                }
+                    setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 5000);
+                });
+
+                await audio.play();
+                if (btn) btn.innerHTML = SVG_PAUSE;
+                return;
+            } catch (retryErr) {
+                console.warn("Native retry failed, trying raw blob fallback:", retryErr);
             }
 
-            // ৩. অনলাইন স্ট্রিমিং ফলব্যাক
             if (!navigator.onLine) {
                 if (btn) btn.innerHTML = SVG_PLAY;
-                alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড বাটনে চেপে অফলাইনে সেভ করে নিন।");
+                alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড বাটনে চেপে সেভ করে নিন।");
                 return;
             }
 
             try {
-                if (streamingBlobCache[currentSrc]) {
-                    audio.src = streamingBlobCache[currentSrc];
+                if (streamingBlobCache[rawUrl]) {
+                    audio.src = streamingBlobCache[rawUrl];
                     await audio.play();
                     if (btn) btn.innerHTML = SVG_PAUSE;
                     return;
                 }
 
                 const fetchTargets = [
-                    currentSrc,
-                    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(currentSrc)}`,
-                    `https://corsproxy.io/?url=${encodeURIComponent(currentSrc)}`
+                    rawUrl,
+                    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rawUrl)}`,
+                    `https://corsproxy.io/?url=${encodeURIComponent(rawUrl)}`
                 ];
 
-                let audioBlob = null;
-                const isMp3 = currentSrc.toLowerCase().endsWith('.mp3');
-                const mimeType = isMp3 ? 'audio/mpeg' : 'audio/ogg; codecs=opus';
-
+                let rawBlob = null;
                 for (const target of fetchTargets) {
                     if (!target || target.startsWith('blob:')) continue;
                     try {
@@ -1538,24 +1585,24 @@
                         if (res.ok) {
                             const b = await res.blob();
                             if (b && b.size > 1000) {
-                                audioBlob = new Blob([b], { type: mimeType });
+                                rawBlob = b;
                                 break;
                             }
                         }
                     } catch (e) {}
                 }
 
-                if (!audioBlob) throw new Error("Audio stream failed");
+                if (!rawBlob) throw new Error("Stream fetch failed");
 
-                const blobUrl = URL.createObjectURL(audioBlob);
-                streamingBlobCache[currentSrc] = blobUrl;
+                const blobUrl = URL.createObjectURL(rawBlob);
+                streamingBlobCache[rawUrl] = blobUrl;
                 audio.src = blobUrl;
                 audio.load();
                 await audio.play();
                 if (btn) btn.innerHTML = SVG_PAUSE;
-            } catch (fallbackErr) {
+            } catch (finalErr) {
                 if (btn) btn.innerHTML = SVG_PLAY;
-                alert("এই ফোনে .opus অডিও সরাসরি প্লে হচ্ছে না। ডানপাশের ডাউনলোড বাটনে চেপে সেভ করুন অথবা অডিওগুলো .mp3 ফরম্যাটে কনভার্ট করুন।");
+                alert("অডিওটি লোড হতে সময় নিচ্ছে। অনুগ্রহ করে ইন্টারনেট সংযোগ চেক করুন অথবা ডাউনলোড বাটনে চেপে সেভ করে শুনুন।");
             }
         }
 
@@ -1851,12 +1898,11 @@
             const isSaved = Boolean(savedItem);
 
             let audioSrc = fileUrl;
-            let preloadMode = "none";
+            let preloadMode = "metadata";
 
             if (isSaved) {
                 if (activeBlobUrls[file.name]) {
                     audioSrc = activeBlobUrls[file.name];
-                    preloadMode = "metadata";
                 } else if (savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     try {
                         const { Filesystem } = window.Capacitor.Plugins;
@@ -1867,7 +1913,6 @@
                         if (uriRes && uriRes.uri && window.Capacitor.convertFileSrc) {
                             audioSrc = window.Capacitor.convertFileSrc(uriRes.uri);
                             activeBlobUrls[file.name] = audioSrc;
-                            preloadMode = "metadata";
                         }
                     } catch (readErr) {
                         console.warn("Get URI error:", readErr);
@@ -1879,7 +1924,6 @@
                             const blob = await cachedResponse.blob();
                             audioSrc = URL.createObjectURL(blob);
                             activeBlobUrls[file.name] = audioSrc;
-                            preloadMode = "metadata";
                         }
                     } catch (e) {}
                 }
@@ -2051,12 +2095,9 @@
                 const response = await fetch(url, { mode: 'cors', redirect: 'follow' });
                 if (!response.ok) throw new Error("সার্ভার সংযোগ ব্যর্থ");
                 const blob = await response.blob();
-                const mimeType = fileExt === 'mp3' ? 'audio/mpeg' : 'audio/ogg; codecs=opus';
 
                 const cache = await caches.open(AUDIO_CACHE_NAME);
-                await cache.put(url, new Response(blob, {
-                    headers: { 'Content-Type': mimeType }
-                }));
+                await cache.put(url, new Response(blob));
 
                 saveAudioMetadata({ name: fileName, url: url });
                 fill.style.width = "100%";
@@ -2314,8 +2355,12 @@
                 if (cardEl) cardEl.classList.add('is-open');
                 document.body.classList.add('fullscreen-reading');
 
-                if (isPdf && !loadedPdfDocs[idx]) {
-                    initPdfViewer(idx, detailsEl.dataset.fileurl);
+                if (isPdf) {
+                    if (!loadedPdfDocs[idx]) {
+                        initPdfViewer(idx, detailsEl.dataset.fileurl);
+                    } else if (!loadedPdfDocs[idx].isIframe) {
+                        setTimeout(() => fitPdfToScreen(idx), 80);
+                    }
                 }
             } else {
                 if (cardEl) cardEl.classList.remove('is-open');
@@ -2502,6 +2547,127 @@
             return bytes;
         }
 
+        function showPdfZoomBadge(idx, ratio) {
+            const badge = document.getElementById(`pdf-zoom-badge-${idx}`);
+            if (!badge) return;
+            badge.innerText = `${toBnDigits(Math.round(ratio * 100))}%`;
+            badge.classList.add('visible');
+            clearTimeout(badge._hideTimer);
+            badge._hideTimer = setTimeout(() => badge.classList.remove('visible'), 1100);
+        }
+
+        // Foxit / Acrobat স্টাইল পিঞ্চ-জুম, ডাবল-ট্যাপ জুম ও 2D প্যানিং বাইন্ডিং
+        function bindPdfPinchAndPanGestures(idx) {
+            const viewportEl = document.getElementById(`pdf-viewport-${idx}`);
+            const stageEl = document.getElementById(`pdf-zoom-stage-${idx}`);
+            if (!viewportEl || !stageEl || viewportEl.dataset.gesturesBound === '1') return;
+            viewportEl.dataset.gesturesBound = '1';
+
+            let isPinching = false;
+            let initialPinchDist = 0;
+            let livePinchFactor = 1;
+            let pinchCenterViewportX = 0;
+            let pinchCenterViewportY = 0;
+            let startScrollLeft = 0;
+            let startScrollTop = 0;
+            let lastTapTime = 0;
+
+            function getTouchDist(t1, t2) {
+                return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            }
+
+            viewportEl.addEventListener('touchstart', (e) => {
+                const state = loadedPdfDocs[idx];
+                if (!state || state.isIframe) return;
+
+                if (e.touches.length === 2) {
+                    isPinching = true;
+                    livePinchFactor = 1;
+                    initialPinchDist = getTouchDist(e.touches[0], e.touches[1]);
+
+                    const rect = viewportEl.getBoundingClientRect();
+                    pinchCenterViewportX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+                    pinchCenterViewportY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+                    startScrollLeft = viewportEl.scrollLeft;
+                    startScrollTop = viewportEl.scrollTop;
+                }
+            }, { passive: true });
+
+            viewportEl.addEventListener('touchmove', (e) => {
+                const state = loadedPdfDocs[idx];
+                if (!state || state.isIframe) return;
+
+                if (isPinching && e.touches.length === 2 && initialPinchDist > 0) {
+                    e.preventDefault();
+                    const currentDist = getTouchDist(e.touches[0], e.touches[1]);
+                    const rawFactor = currentDist / initialPinchDist;
+
+                    const minFactor = (state.fitScale * 0.85) / state.scale;
+                    const maxFactor = (state.fitScale * 3.5) / state.scale;
+                    livePinchFactor = Math.min(maxFactor, Math.max(minFactor, rawFactor));
+
+                    stageEl.style.transform = `scale(${livePinchFactor})`;
+                    showPdfZoomBadge(idx, (state.scale * livePinchFactor) / state.fitScale);
+                }
+            }, { passive: false });
+
+            viewportEl.addEventListener('touchend', (e) => {
+                const state = loadedPdfDocs[idx];
+                if (!state || state.isIframe) return;
+
+                if (isPinching && e.touches.length < 2) {
+                    isPinching = false;
+                    stageEl.style.transform = '';
+
+                    if (Math.abs(livePinchFactor - 1) > 0.04) {
+                        const oldScale = state.scale;
+                        const newScale = Math.min(state.fitScale * 3.5, Math.max(state.fitScale * 0.85, oldScale * livePinchFactor));
+                        const actualRatio = newScale / oldScale;
+
+                        const contentAnchorX = startScrollLeft + pinchCenterViewportX;
+                        const contentAnchorY = startScrollTop + pinchCenterViewportY;
+
+                        state.scale = newScale;
+                        buildPdfPagePlaceholders(idx, () => {
+                            viewportEl.scrollLeft = Math.max(0, contentAnchorX * actualRatio - pinchCenterViewportX);
+                            viewportEl.scrollTop = Math.max(0, contentAnchorY * actualRatio - pinchCenterViewportY);
+                        });
+                    }
+                    livePinchFactor = 1;
+                    return;
+                }
+
+                // ডাবল-ট্যাপ জুম ইন / জুম রিসেট
+                if (e.touches.length === 0 && e.changedTouches.length === 1) {
+                    const now = Date.now();
+                    if (now - lastTapTime < 280) {
+                        lastTapTime = 0;
+                        const rect = viewportEl.getBoundingClientRect();
+                        const tapX = e.changedTouches[0].clientX - rect.left;
+                        const tapY = e.changedTouches[0].clientY - rect.top;
+                        const oldScale = state.scale;
+
+                        const targetScale = (state.scale > state.fitScale * 1.15)
+                            ? state.fitScale
+                            : state.fitScale * 1.85;
+
+                        const ratio = targetScale / oldScale;
+                        const anchorX = viewportEl.scrollLeft + tapX;
+                        const anchorY = viewportEl.scrollTop + tapY;
+
+                        state.scale = targetScale;
+                        showPdfZoomBadge(idx, targetScale / state.fitScale);
+                        buildPdfPagePlaceholders(idx, () => {
+                            viewportEl.scrollLeft = Math.max(0, anchorX * ratio - tapX);
+                            viewportEl.scrollTop = Math.max(0, anchorY * ratio - tapY);
+                        });
+                    } else {
+                        lastTapTime = now;
+                    }
+                }
+            }, { passive: true });
+        }
+
         // সরাসরি ফোনের স্টোরেজে সেভ করে তারপর অ্যাপের ভেতরেই PDF ওপেন
         async function initPdfViewer(idx, pdfUrl) {
             const statusEl = document.getElementById(`pdf-status-${idx}`);
@@ -2634,14 +2800,16 @@
 
                     const firstPage = await pdfDoc.getPage(1);
                     const baseViewport = firstPage.getViewport({ scale: 1 });
-                    const containerWidth = Math.max(280, viewportEl.clientWidth - 12);
+                    const containerWidth = Math.max(280, viewportEl.clientWidth - 14);
                     const initialScale = containerWidth / baseViewport.width;
 
                     loadedPdfDocs[idx] = {
                         doc: pdfDoc,
                         numPages: pdfDoc.numPages,
                         scale: initialScale,
+                        fitScale: initialScale,
                         baseWidth: baseViewport.width,
+                        baseHeight: baseViewport.height,
                         renderedPages: new Set(),
                         renderingPages: new Set()
                     };
@@ -2649,6 +2817,7 @@
                     if (totalPagesEl) totalPagesEl.innerText = toBnDigits(pdfDoc.numPages);
                     if (statusEl) statusEl.style.display = "none";
 
+                    bindPdfPinchAndPanGestures(idx);
                     buildPdfPagePlaceholders(idx);
                     return;
 
@@ -2690,7 +2859,7 @@
             `;
         }
 
-        function buildPdfPagePlaceholders(idx) {
+        function buildPdfPagePlaceholders(idx, afterLayoutCallback = null) {
             const state = loadedPdfDocs[idx];
             const viewportEl = document.getElementById(`pdf-viewport-${idx}`);
             if (!state || !viewportEl) return;
@@ -2698,18 +2867,25 @@
             state.renderedPages.clear();
             state.renderingPages.clear();
 
-            let boxesHtml = '';
+            const estWidth = Math.floor(state.baseWidth * state.scale);
+            const estHeight = Math.floor(state.baseHeight * state.scale);
+
+            let boxesHtml = `<div id="pdf-zoom-stage-${idx}" class="pdf-zoom-stage">`;
             for (let p = 1; p <= state.numPages; p++) {
                 boxesHtml += `
-                    <div id="pdf-page-box-${idx}-${p}" class="pdf-page-canvas-box" data-page="${p}">
-                        <span style="color:#666; font-size:12px;">পৃষ্ঠা ${toBnDigits(p)} লোড হচ্ছে...</span>
+                    <div id="pdf-page-box-${idx}-${p}" class="pdf-page-canvas-box" data-page="${p}" style="width:${estWidth}px; height:${estHeight}px;">
+                        <span style="color:#666; font-size:12px;">পৃষ্ঠা ${toBnDigits(p)}...</span>
                         <span class="pdf-page-num-tag">${toBnDigits(p)} / ${toBnDigits(state.numPages)}</span>
                     </div>
                 `;
             }
+            boxesHtml += `</div>`;
             viewportEl.innerHTML = boxesHtml;
 
-            const mainEl = document.querySelector('main');
+            if (typeof afterLayoutCallback === 'function') {
+                afterLayoutCallback();
+            }
+
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
@@ -2721,15 +2897,16 @@
                         }
                     }
                 });
-            }, { root: mainEl, rootMargin: '400px 0px' });
+            }, { root: viewportEl, rootMargin: '450px 0px' });
 
             for (let p = 1; p <= state.numPages; p++) {
                 const box = document.getElementById(`pdf-page-box-${idx}-${p}`);
                 if (box) observer.observe(box);
             }
 
-            renderSinglePdfPage(idx, 1);
-            if (state.numPages >= 2) renderSinglePdfPage(idx, 2);
+            const currentPage = parseInt(document.getElementById(`pdf-page-input-${idx}`)?.value) || 1;
+            renderSinglePdfPage(idx, currentPage);
+            if (currentPage + 1 <= state.numPages) renderSinglePdfPage(idx, currentPage + 1);
         }
 
         async function renderSinglePdfPage(idx, pageNum) {
@@ -2773,24 +2950,17 @@
             }
         }
 
-        function changePdfZoom(idx, delta) {
-            const state = loadedPdfDocs[idx];
-            if (!state || state.isIframe) return;
-            const fitScale = (Math.max(280, (document.getElementById(`pdf-viewport-${idx}`)?.clientWidth || 340) - 12)) / state.baseWidth;
-            const minScale = fitScale * 0.75;
-            const maxScale = fitScale * 3.2;
-
-            state.scale = Math.min(maxScale, Math.max(minScale, state.scale + delta));
-            buildPdfPagePlaceholders(idx);
-        }
-
         function fitPdfToScreen(idx) {
             const state = loadedPdfDocs[idx];
             const viewportEl = document.getElementById(`pdf-viewport-${idx}`);
             if (!state || state.isIframe || !viewportEl) return;
-            const containerWidth = Math.max(280, viewportEl.clientWidth - 12);
-            state.scale = containerWidth / state.baseWidth;
-            buildPdfPagePlaceholders(idx);
+            const containerWidth = Math.max(280, viewportEl.clientWidth - 14);
+            state.fitScale = containerWidth / state.baseWidth;
+            state.scale = state.fitScale;
+            showPdfZoomBadge(idx, 1);
+            buildPdfPagePlaceholders(idx, () => {
+                viewportEl.scrollLeft = 0;
+            });
         }
 
         function jumpToPdfPage(idx, pageVal) {
@@ -2837,21 +3007,19 @@
                                     </div>
                                 </summary>
                                 <div class="pdf-reader-wrapper">
-                                    <div class="pdf-top-toolbar">
-                                        <div class="pdf-page-controls">
-                                            <span>পৃষ্ঠা:</span>
+                                    <div class="pdf-minimal-bar">
+                                        <div class="pdf-page-pill">
                                             <input type="number" id="pdf-page-input-${idx}" class="pdf-page-input" value="1" min="1" onchange="jumpToPdfPage(${idx}, this.value)">
                                             <span>/ <b id="pdf-total-pages-${idx}">...</b></span>
                                         </div>
-                                        <div style="display:inline-flex; align-items:center; gap:5px;">
-                                            <button type="button" class="pdf-tool-btn" title="জুম আউট" onclick="changePdfZoom(${idx}, -0.2)">➖</button>
-                                            <button type="button" class="pdf-tool-btn" title="স্ক্রিন ফিট" onclick="fitPdfToScreen(${idx})">Fit</button>
-                                            <button type="button" class="pdf-tool-btn" title="জুম ইন" onclick="changePdfZoom(${idx}, 0.2)">➕</button>
-                                            <button type="button" class="pdf-tool-btn rotate-mode-btn" title="আড়াআড়ি পড়ুন" onclick="toggleLandscapeReading(event, this)">${SVG_ROTATE_PHONE}</button>
-                                            <button type="button" class="pdf-tool-btn" title="ফোন থেকে মুছুন" onclick="deleteOfflinePdf(${idx}, '${pdfUrl}')">🗑️</button>
-                                            <button type="button" class="pdf-tool-btn" title="বন্ধ করুন" onclick="closeCurrentBook(${idx})" style="background:#991b1b; color:#fff;">✕</button>
+                                        <div class="pdf-min-actions">
+                                            <button type="button" class="pdf-min-btn" title="স্ক্রিন ফিট" onclick="fitPdfToScreen(${idx})">Fit</button>
+                                            <button type="button" class="pdf-min-btn rotate-mode-btn" title="আড়াআড়ি" onclick="toggleLandscapeReading(event, this)">${SVG_ROTATE_PHONE}</button>
+                                            <button type="button" class="pdf-min-btn" title="মুছুন" onclick="deleteOfflinePdf(${idx}, '${pdfUrl}')">🗑️</button>
+                                            <button type="button" class="pdf-min-btn" title="বন্ধ করুন" onclick="closeCurrentBook(${idx})" style="background: rgba(220,38,38,0.85); color: #fff;">✕</button>
                                         </div>
                                     </div>
+                                    <div id="pdf-zoom-badge-${idx}" class="pdf-zoom-badge">১০০%</div>
                                     <div id="pdf-status-${idx}"></div>
                                     <div id="pdf-viewport-${idx}" class="pdf-pages-viewport"></div>
                                 </div>
