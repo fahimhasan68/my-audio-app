@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>দ্বীনি মেহনত</title>
     <meta name="theme-color" content="#164431">
-    <!-- WebAssembly Ogg-Opus Decoder (Android NotSupportedError বাইপাস করার জন্য) -->
-    <script src="https://cdn.jsdelivr.net/npm/ogg-opus-decoder@1.6.13/dist/ogg-opus-decoder.min.js"></script>
+    <!-- সঠিক ও ভেরিফাইড WebAssembly Ogg-Opus Decoder -->
+    <script src="https://unpkg.com/ogg-opus-decoder@1.7.0/dist/ogg-opus-decoder.min.js"></script>
     <style>
         :root {
             --green-primary: #164431;
@@ -643,7 +643,7 @@
             height: 100%;
             width: 0%;
             background: var(--green-primary);
-            transition: width 0.3s ease;
+            transition: width 0.25s ease;
         }
 
         /* মুহাসাবা সেকশন স্টাইল */
@@ -1014,8 +1014,8 @@
         const GH_REPO = "my-audio-app";
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
-        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v5";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v20";
+        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v6";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v21";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1167,14 +1167,13 @@
         }
 
         // =========================================================================
-        // হাইব্রিড অডিও ইঞ্জিন: WebAudio WASM Ogg-Opus Decoder + Native MP3 Fallback
-        // (১-২ সেকেন্ডেই প্লে এবং সিক করার সাথে সাথেই ইনস্ট্যান্ট রিজিউম)
+        // ইউনিফাইড WebAudio ইঞ্জিন: Opus (WASM Decoder) + MP3 (Native decodeAudioData)
+        // একবার ডিকোড হলে সিক (Seek) করলে ০.০১ সেকেন্ডেই প্লে রিজিউম হবে
         // =========================================================================
         const pcmMemoryCache = {}; // { [uid]: { audioBuffer, duration } }
-        let activeWasmPlayer = null; // { uid, ctx, sourceNode, startTime, offset, isPlaying, timer }
+        let activeAudioPlayer = null; // { uid, ctx, sourceNode, startTime, offset, isPlaying, timer }
 
         function stopAllPlayers(exceptUid = null) {
-            // ১. নেটিভ <audio> ট্যাগ বন্ধ করা
             document.querySelectorAll('audio').forEach((otherAudio) => {
                 const otherUid = otherAudio.id.replace('audio-el-', '');
                 if (otherUid !== exceptUid && !otherAudio.paused) {
@@ -1184,41 +1183,40 @@
                 }
             });
 
-            // ২. WASM WebAudio প্লেয়ার বন্ধ করা
-            if (activeWasmPlayer && activeWasmPlayer.uid !== exceptUid) {
-                pauseWasmAudio(activeWasmPlayer.uid, true);
+            if (activeAudioPlayer && activeAudioPlayer.uid !== exceptUid) {
+                pauseBufferAudio(activeAudioPlayer.uid, true);
             }
         }
 
-        function pauseWasmAudio(uid, resetBtn = true) {
-            if (!activeWasmPlayer || activeWasmPlayer.uid !== uid) return;
-            if (activeWasmPlayer.timer) {
-                clearInterval(activeWasmPlayer.timer);
-                activeWasmPlayer.timer = null;
+        function pauseBufferAudio(uid, resetBtn = true) {
+            if (!activeAudioPlayer || activeAudioPlayer.uid !== uid) return;
+            if (activeAudioPlayer.timer) {
+                clearInterval(activeAudioPlayer.timer);
+                activeAudioPlayer.timer = null;
             }
-            if (activeWasmPlayer.sourceNode) {
-                try { activeWasmPlayer.sourceNode.onended = null; activeWasmPlayer.sourceNode.stop(); } catch (e) {}
-                activeWasmPlayer.sourceNode = null;
+            if (activeAudioPlayer.sourceNode) {
+                try { activeAudioPlayer.sourceNode.onended = null; activeAudioPlayer.sourceNode.stop(); } catch (e) {}
+                activeAudioPlayer.sourceNode = null;
             }
-            if (activeWasmPlayer.isPlaying && activeWasmPlayer.ctx) {
-                const elapsed = activeWasmPlayer.ctx.currentTime - activeWasmPlayer.startTime;
-                activeWasmPlayer.offset = Math.max(0, activeWasmPlayer.offset + elapsed);
+            if (activeAudioPlayer.isPlaying && activeAudioPlayer.ctx) {
+                const elapsed = activeAudioPlayer.ctx.currentTime - activeAudioPlayer.startTime;
+                activeAudioPlayer.offset = Math.max(0, activeAudioPlayer.offset + elapsed);
             }
-            activeWasmPlayer.isPlaying = false;
+            activeAudioPlayer.isPlaying = false;
             if (resetBtn) {
                 const btn = document.getElementById(`play-btn-${uid}`);
                 if (btn) btn.innerHTML = SVG_PLAY;
             }
         }
 
-        function startWasmPlaybackFromOffset(uid, startOffset) {
+        function startBufferPlaybackFromOffset(uid, startOffset) {
             const cached = pcmMemoryCache[uid];
             if (!cached || !cached.audioBuffer) return;
 
             stopAllPlayers(uid);
 
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            const ctx = (activeWasmPlayer && activeWasmPlayer.ctx) ? activeWasmPlayer.ctx : new AudioCtx();
+            const ctx = (activeAudioPlayer && activeAudioPlayer.ctx) ? activeAudioPlayer.ctx : new AudioCtx();
             if (ctx.state === 'suspended') ctx.resume();
 
             const duration = cached.duration;
@@ -1234,7 +1232,7 @@
 
             if (btn) btn.innerHTML = SVG_PAUSE;
 
-            activeWasmPlayer = {
+            activeAudioPlayer = {
                 uid: uid,
                 ctx: ctx,
                 sourceNode: source,
@@ -1245,9 +1243,9 @@
             };
 
             source.onended = () => {
-                if (activeWasmPlayer && activeWasmPlayer.uid === uid && activeWasmPlayer.isPlaying) {
-                    pauseWasmAudio(uid, true);
-                    activeWasmPlayer.offset = 0;
+                if (activeAudioPlayer && activeAudioPlayer.uid === uid && activeAudioPlayer.isPlaying) {
+                    pauseBufferAudio(uid, true);
+                    activeAudioPlayer.offset = 0;
                     if (slider) {
                         slider.value = 0;
                         slider.style.background = `linear-gradient(to right, #18181b 0%, #e4e4e7 0%)`;
@@ -1258,9 +1256,9 @@
 
             source.start(0, clampedOffset);
 
-            activeWasmPlayer.timer = setInterval(() => {
-                if (!activeWasmPlayer || activeWasmPlayer.uid !== uid || !activeWasmPlayer.isPlaying) return;
-                const cur = Math.min(duration, activeWasmPlayer.offset + (ctx.currentTime - activeWasmPlayer.startTime));
+            activeAudioPlayer.timer = setInterval(() => {
+                if (!activeAudioPlayer || activeAudioPlayer.uid !== uid || !activeAudioPlayer.isPlaying) return;
+                const cur = Math.min(duration, activeAudioPlayer.offset + (ctx.currentTime - activeAudioPlayer.startTime));
                 if (timeEl) timeEl.innerText = `${formatAudioTime(cur)}/${formatAudioTime(duration)}`;
                 if (slider && duration > 0) {
                     const pct = Math.min(100, (cur / duration) * 100);
@@ -1279,36 +1277,69 @@
             return bytes;
         }
 
-        async function fetchAudioBytesFast(rawUrl, uid, savedName) {
+        // রিয়েল-টাইম প্রগ্রেসসহ ফাইল ডাউনলোড ও বাইট রিডার
+        async function downloadBytesWithRealProgress(rawUrl, uid, savedName, onProgressCallback) {
             const isCapacitor = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
 
-            // ১. আগে থেকে ফোনে অফলাইনে সেভ করা থাকলে সরাসরি পড়া
+            // ১. অফলাইনে সেভ করা থাকলে সরাসরি পড়া
             if (savedName && isCapacitor) {
                 try {
                     const res = await window.Capacitor.Plugins.Filesystem.readFile({ path: savedName, directory: 'DATA' });
-                    if (res && res.data) return base64ToUint8Array(res.data);
+                    if (res && res.data) {
+                        if (onProgressCallback) onProgressCallback(100, 'অফলাইন ফাইল লোড হচ্ছে...');
+                        return base64ToUint8Array(res.data);
+                    }
                 } catch (e) {}
             }
 
-            // ২. Capacitor Native Download -> CACHE (CORS মুক্ত এবং দ্রুতগতির)
+            // ২. Capacitor Native Download -> CACHE (আসল রিয়েল-টাইম প্রগ্রেস লিসেনারসহ)
             if (isCapacitor && rawUrl.startsWith('http')) {
                 const { Filesystem } = window.Capacitor.Plugins;
-                const cacheFile = `wasm_opus_${uid}.ogg`;
+                const isMp3 = rawUrl.toLowerCase().endsWith('.mp3');
+                const cacheFile = `stream_buf_${uid}.${isMp3 ? 'mp3' : 'opus'}`;
+
                 try {
                     const existing = await Filesystem.readFile({ path: cacheFile, directory: 'CACHE' }).catch(() => null);
-                    if (existing && existing.data) return base64ToUint8Array(existing.data);
+                    if (existing && existing.data) {
+                        if (onProgressCallback) onProgressCallback(100, 'ক্যাশ থেকে খুলছে...');
+                        return base64ToUint8Array(existing.data);
+                    }
+                } catch (e) {}
 
-                    const dl = await Filesystem.downloadFile({ url: rawUrl, path: cacheFile, directory: 'CACHE' });
+                let progListener = null;
+                try {
+                    if (typeof Filesystem.addListener === 'function') {
+                        progListener = await Filesystem.addListener('progress', (prog) => {
+                            if (prog && prog.contentLength > 0 && onProgressCallback) {
+                                const pct = Math.min(99, Math.round((prog.bytes / prog.contentLength) * 100));
+                                const recMB = (prog.bytes / 1048576).toFixed(1);
+                                const totMB = (prog.contentLength / 1048576).toFixed(1);
+                                onProgressCallback(pct, `${toBnDigits(recMB)} MB / ${toBnDigits(totMB)} MB (${toBnDigits(pct)}%)`);
+                            }
+                        });
+                    }
+
+                    const dl = await Filesystem.downloadFile({
+                        url: rawUrl,
+                        path: cacheFile,
+                        directory: 'CACHE',
+                        progress: true
+                    });
+
+                    if (progListener && progListener.remove) { progListener.remove(); progListener = null; }
+
                     if (dl && dl.path) {
+                        if (onProgressCallback) onProgressCallback(100, 'ডিকোড হচ্ছে...');
                         const readRes = await Filesystem.readFile({ path: cacheFile, directory: 'CACHE' });
                         if (readRes && readRes.data) return base64ToUint8Array(readRes.data);
                     }
-                } catch (e) {
-                    console.warn("Capacitor byte fetch fallback:", e);
+                } catch (capErr) {
+                    if (progListener && progListener.remove) progListener.remove();
+                    throw new Error(`ডাউনলোড ব্যর্থ: ${capErr.message || 'নেটওয়ার্ক ত্রুটি'}`);
                 }
             }
 
-            // ৩. ওয়েব ব্রাউজার / প্রক্সি ফলব্যাক
+            // ৩. ব্রাউজার ফোলব্যাক
             const targets = [
                 rawUrl,
                 `https://corsproxy.io/?url=${encodeURIComponent(rawUrl)}`,
@@ -1323,7 +1354,46 @@
                     }
                 } catch (e) {}
             }
-            throw new Error("ফাইল ডাউনলোড করা যায়নি");
+            throw new Error("সার্ভার থেকে ফাইল আনা যায়নি");
+        }
+
+        async function decodeBytesToAudioBuffer(rawBytes, isMp3) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioCtx();
+
+            // যদি MP3 হয় (বা ব্রাউজার নেটিভলি চেনে) তবে decodeAudioData
+            if (isMp3) {
+                const arrayBuf = rawBytes.buffer.slice(rawBytes.byteOffset, rawBytes.byteOffset + rawBytes.byteLength);
+                return await ctx.decodeAudioData(arrayBuf);
+            }
+
+            // যদি Opus হয় -> WASM OggOpusDecoder
+            const DecoderObj = window["ogg-opus-decoder"] || window.OggOpusDecoder;
+            const DecoderClass = DecoderObj?.OggOpusDecoder || DecoderObj;
+            if (!DecoderClass || typeof DecoderClass !== 'function') {
+                // WASM লোড না হলে নেটিভ decodeAudioData দিয়ে শেষ চেষ্টা
+                try {
+                    const arrayBuf = rawBytes.buffer.slice(rawBytes.byteOffset, rawBytes.byteOffset + rawBytes.byteLength);
+                    return await ctx.decodeAudioData(arrayBuf);
+                } catch (e) {
+                    throw new Error("Opus ডিকোডার লোড হয়নি। ইন্টারনেট চালু করে অ্যাপ রিফ্রেশ করুন।");
+                }
+            }
+
+            const decoder = new DecoderClass();
+            await decoder.ready;
+            const decoded = await decoder.decodeFile(rawBytes);
+            decoder.free();
+
+            const numChannels = decoded.channelData.length;
+            const numSamples = decoded.channelData[0].length;
+            const sampleRate = decoded.sampleRate || 48000;
+
+            const audioBuffer = ctx.createBuffer(numChannels, numSamples, sampleRate);
+            for (let ch = 0; ch < numChannels; ch++) {
+                audioBuffer.copyToChannel(decoded.channelData[ch], ch);
+            }
+            return audioBuffer;
         }
 
         async function togglePlayAudio(uid) {
@@ -1335,38 +1405,18 @@
             const savedName = audio.dataset.savedName || '';
             const isMp3 = rawUrl.toLowerCase().endsWith('.mp3');
 
-            // A. যদি MP3 হয় তবে নেটিভ <audio> দিয়ে চলবে
-            if (isMp3) {
-                stopAllPlayers(uid);
-                if (!audio.paused) {
-                    audio.pause();
-                    if (btn) btn.innerHTML = SVG_PLAY;
-                    return;
-                }
-                if (btn) btn.innerHTML = SVG_SPINNER;
-                try {
-                    await audio.play();
-                    if (btn) btn.innerHTML = SVG_PAUSE;
-                } catch (e) {
-                    if (btn) btn.innerHTML = SVG_PLAY;
-                    alert("MP3 অডিওটি লোড করা যাচ্ছে না। ইন্টারনেট চেক করুন।");
-                }
-                return;
-            }
-
-            // B. যদি .opus বা .ogg হয় -> WASM Ogg-Opus Decoder ইঞ্জিন
-            if (activeWasmPlayer && activeWasmPlayer.uid === uid && activeWasmPlayer.isPlaying) {
-                pauseWasmAudio(uid, true);
+            if (activeAudioPlayer && activeAudioPlayer.uid === uid && activeAudioPlayer.isPlaying) {
+                pauseBufferAudio(uid, true);
                 return;
             }
 
             stopAllPlayers(uid);
             if (btn) btn.innerHTML = SVG_SPINNER;
 
-            // আগে থেকে ডিকোড করা থাকলে ০.০১ সেকেন্ডেই প্লে রিজিউম হবে
+            // আগে থেকে ডিকোড করা থাকলে সাথে সাথেই প্লে/রিজিউম
             if (pcmMemoryCache[uid]) {
-                const resumeOffset = (activeWasmPlayer && activeWasmPlayer.uid === uid) ? activeWasmPlayer.offset : 0;
-                startWasmPlaybackFromOffset(uid, resumeOffset);
+                const resumeOffset = (activeAudioPlayer && activeAudioPlayer.uid === uid) ? activeAudioPlayer.offset : 0;
+                startBufferPlaybackFromOffset(uid, resumeOffset);
                 return;
             }
 
@@ -1376,66 +1426,49 @@
                 return;
             }
 
+            const box = document.getElementById(`dl-box-${uid}`);
+            const fill = document.getElementById(`dl-fill-${uid}`);
+            const text = document.getElementById(`dl-text-${uid}`);
+
             try {
-                const rawBytes = await fetchAudioBytesFast(rawUrl, uid, savedName);
+                const rawBytes = await downloadBytesWithRealProgress(rawUrl, uid, savedName, (pct, msg) => {
+                    if (box && pct < 100) {
+                        box.style.display = "block";
+                        if (fill) fill.style.width = pct + "%";
+                        if (text) { text.style.color = "var(--player-black)"; text.innerText = `লোড হচ্ছে: ${msg}`; }
+                    }
+                });
 
-                // WASM OggOpusDecoder দিয়ে ডিকোড
-                const DecoderClass = window["ogg-opus-decoder"]?.OggOpusDecoder || window.OggOpusDecoder;
-                if (!DecoderClass) throw new Error("Opus ডিকোডার লোড হয়নি, ইন্টারনেট চেক করুন।");
+                if (box) box.style.display = "none";
 
-                const decoder = new DecoderClass();
-                await decoder.ready;
-                const decoded = await decoder.decodeFile(rawBytes);
-                decoder.free();
-
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                const tempCtx = new AudioCtx();
-                const numChannels = decoded.channelData.length;
-                const numSamples = decoded.channelData[0].length;
-                const sampleRate = decoded.sampleRate || 48000;
-
-                const audioBuffer = tempCtx.createBuffer(numChannels, numSamples, sampleRate);
-                for (let ch = 0; ch < numChannels; ch++) {
-                    audioBuffer.copyToChannel(decoded.channelData[ch], ch);
-                }
-
+                const audioBuffer = await decodeBytesToAudioBuffer(rawBytes, isMp3);
                 pcmMemoryCache[uid] = {
                     audioBuffer: audioBuffer,
                     duration: audioBuffer.duration
                 };
 
-                startWasmPlaybackFromOffset(uid, 0);
+                startBufferPlaybackFromOffset(uid, 0);
             } catch (err) {
-                console.error("Opus WASM Error:", err);
+                if (box) box.style.display = "none";
                 if (btn) btn.innerHTML = SVG_PLAY;
-                alert(`অডিও প্লে সমস্যা: ${err.message || 'আবার চেষ্টা করুন'}`);
+                alert(`অডিও সমস্যা: ${err.message}`);
             }
         }
 
         function seekAudioStep(uid, deltaSeconds) {
-            // ১. WASM Opus প্লেয়ারের জন্য ইনস্ট্যান্ট সিক
             if (pcmMemoryCache[uid]) {
                 const dur = pcmMemoryCache[uid].duration;
                 let current = 0;
-                if (activeWasmPlayer && activeWasmPlayer.uid === uid) {
-                    current = activeWasmPlayer.isPlaying
-                        ? activeWasmPlayer.offset + (activeWasmPlayer.ctx.currentTime - activeWasmPlayer.startTime)
-                        : activeWasmPlayer.offset;
+                if (activeAudioPlayer && activeAudioPlayer.uid === uid) {
+                    current = activeAudioPlayer.isPlaying
+                        ? activeAudioPlayer.offset + (activeAudioPlayer.ctx.currentTime - activeAudioPlayer.startTime)
+                        : activeAudioPlayer.offset;
                 }
                 const target = Math.min(dur, Math.max(0, current + deltaSeconds));
-                startWasmPlaybackFromOffset(uid, target);
+                startBufferPlaybackFromOffset(uid, target);
                 return;
             }
-
-            // ২. নেটিভ MP3 প্লেয়ারের জন্য সিক
-            const audio = document.getElementById(`audio-el-${uid}`);
-            if (!audio) return;
-            const duration = audio.duration || 0;
-            let target = (audio.currentTime || 0) + deltaSeconds;
-            if (target < 0) target = 0;
-            if (duration > 0 && target > duration) target = duration;
-            audio.currentTime = target;
-            onAudioTimeUpdate(uid);
+            alert("প্রথমে প্লে বাটনে চেপে অডিওটি লোড হতে দিন।");
         }
 
         function onSeekInput(uid, val) {
@@ -1443,48 +1476,113 @@
             const timeEl = document.getElementById(`time-label-${uid}`);
             const pct = parseFloat(val);
 
-            // ১. WASM Opus প্লেয়ারের জন্য ইনস্ট্যান্ট স্লাইডার সিক
             if (pcmMemoryCache[uid]) {
                 const dur = pcmMemoryCache[uid].duration;
                 const newTime = (pct / 100) * dur;
                 if (timeEl) timeEl.innerText = `${formatAudioTime(newTime)}/${formatAudioTime(dur)}`;
                 if (slider) slider.style.background = `linear-gradient(to right, #18181b ${pct}%, #e4e4e7 ${pct}%)`;
-                startWasmPlaybackFromOffset(uid, newTime);
-                return;
-            }
-
-            // ২. নেটিভ MP3 প্লেয়ারের জন্য সিক
-            const audio = document.getElementById(`audio-el-${uid}`);
-            if (!audio || !audio.duration) return;
-            const newTime = (pct / 100) * audio.duration;
-            audio.currentTime = newTime;
-            if (timeEl) timeEl.innerText = `${formatAudioTime(newTime)}/${formatAudioTime(audio.duration)}`;
-            if (slider) slider.style.background = `linear-gradient(to right, #18181b ${pct}%, #e4e4e7 ${pct}%)`;
-        }
-
-        function onAudioTimeUpdate(uid) {
-            const audio = document.getElementById(`audio-el-${uid}`);
-            const slider = document.getElementById(`seek-${uid}`);
-            const timeEl = document.getElementById(`time-label-${uid}`);
-            if (!audio) return;
-            const current = audio.currentTime || 0;
-            const duration = audio.duration || 0;
-            if (timeEl) timeEl.innerText = duration > 0 ? `${formatAudioTime(current)}/${formatAudioTime(duration)}` : `${formatAudioTime(current)}`;
-            if (slider && duration > 0) {
-                const percent = Math.min(100, (current / duration) * 100);
-                slider.value = percent;
-                slider.style.background = `linear-gradient(to right, #18181b ${percent}%, #e4e4e7 ${percent}%)`;
+                startBufferPlaybackFromOffset(uid, newTime);
             }
         }
 
-        function onAudioEnded(uid) {
-            const btn = document.getElementById(`play-btn-${uid}`);
-            const slider = document.getElementById(`seek-${uid}`);
-            if (btn) btn.innerHTML = SVG_PLAY;
-            if (slider) {
-                slider.value = 0;
-                slider.style.background = `linear-gradient(to right, #18181b 0%, #e4e4e7 0%)`;
+        // =========================================================================
+        // অফলাইনে স্থায়ী ডাউনলোড (আসল রিয়েল-টাইম প্রগ্রেসসহ - ৯৪%-এ আটকাবে না)
+        // =========================================================================
+        async function saveAudioInApp(url, fileName, uid) {
+            if (!navigator.onLine) return alert("অডিও ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন!");
+
+            const btn = document.getElementById(`dl-btn-${uid}`);
+            const box = document.getElementById(`dl-box-${uid}`);
+            const fill = document.getElementById(`dl-fill-${uid}`);
+            const text = document.getElementById(`dl-text-${uid}`);
+
+            if (!btn || btn.disabled) return;
+            btn.disabled = true;
+            btn.innerHTML = SVG_SPINNER;
+            box.style.display = "block";
+            fill.style.width = "2%";
+            text.style.color = "var(--player-black)";
+            text.innerText = "সার্ভারের সাথে সংযোগ হচ্ছে...";
+
+            let progListener = null;
+
+            try {
+                const isMp3 = url.toLowerCase().endsWith('.mp3');
+                const safeFileName = `deeni_audio_${uid}_${Date.now()}.${isMp3 ? 'mp3' : 'opus'}`;
+
+                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+                    const { Filesystem } = window.Capacitor.Plugins;
+
+                    if (typeof Filesystem.addListener === 'function') {
+                        progListener = await Filesystem.addListener('progress', (prog) => {
+                            if (prog && prog.contentLength > 0) {
+                                const pct = Math.min(99, Math.round((prog.bytes / prog.contentLength) * 100));
+                                const recMB = (prog.bytes / 1048576).toFixed(1);
+                                const totMB = (prog.contentLength / 1048576).toFixed(1);
+                                fill.style.width = pct + "%";
+                                text.innerText = `ডাউনলোড হচ্ছে: ${toBnDigits(recMB)} MB / ${toBnDigits(totMB)} MB (${toBnDigits(pct)}%)`;
+                            } else if (prog && prog.bytes > 0) {
+                                const recMB = (prog.bytes / 1048576).toFixed(1);
+                                text.innerText = `ডাউনলোড হচ্ছে: ${toBnDigits(recMB)} MB...`;
+                            }
+                        });
+                    }
+
+                    const dlResult = await Filesystem.downloadFile({
+                        url: url,
+                        path: safeFileName,
+                        directory: 'DATA',
+                        progress: true
+                    });
+
+                    if (progListener && progListener.remove) { progListener.remove(); progListener = null; }
+
+                    if (dlResult && dlResult.path) {
+                        saveAudioMetadata({ name: fileName, url: url, safeName: safeFileName, localUri: dlResult.path });
+                        fill.style.width = "100%";
+                        text.style.color = "#15803d";
+                        text.innerText = "✅ সেভ সম্পন্ন!";
+                        setTimeout(() => { isAudioLoaded = false; fetchAudiosFromArchive(); }, 600);
+                        return;
+                    }
+                }
+
+                // ব্রাউজার ফোলব্যাক
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const blob = await response.blob();
+                const cache = await caches.open(AUDIO_CACHE_NAME);
+                await cache.put(url, new Response(blob));
+
+                saveAudioMetadata({ name: fileName, url: url });
+                fill.style.width = "100%";
+                text.style.color = "#15803d";
+                text.innerText = "✅ সেভ সম্পন্ন!";
+                setTimeout(() => { isAudioLoaded = false; fetchAudiosFromArchive(); }, 600);
+
+            } catch (error) {
+                if (progListener && progListener.remove) progListener.remove();
+                fill.style.width = "0%";
+                text.style.color = "#dc2626";
+                text.innerText = `❌ ব্যর্থ: ${error.message || 'আবার চেষ্টা করুন'}`;
+                btn.innerHTML = SVG_DOWNLOAD;
+                btn.disabled = false;
             }
+        }
+
+        async function deleteOfflineAudio(url, fileName, uid) {
+            if (!confirm("অফলাইন মেমোরি থেকে এই অডিওটি মুছে ফেলতে চান?")) return;
+            const savedItem = getSavedAudioList().find(item => item.name === fileName);
+            pauseBufferAudio(uid, true);
+            delete pcmMemoryCache[uid];
+
+            if (savedItem && savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+                try { await window.Capacitor.Plugins.Filesystem.deleteFile({ path: savedItem.safeName, directory: 'DATA' }); } catch (e) {}
+            }
+            try { const cache = await caches.open(AUDIO_CACHE_NAME); await cache.delete(url); } catch (e) {}
+            removeAudioMetadata(fileName);
+            isAudioLoaded = false;
+            fetchAudiosFromArchive();
         }
 
         // নোটিশ স্লাইডশো
@@ -1622,17 +1720,6 @@
             const fileUrl = file.url || (savedItem && savedItem.url) || '';
             const isSaved = Boolean(savedItem);
             const savedName = (savedItem && savedItem.safeName) ? savedItem.safeName : '';
-            const isMp3 = fileUrl.toLowerCase().endsWith('.mp3');
-
-            let audioSrc = isMp3 ? fileUrl : '';
-            if (isSaved && isMp3 && savedName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-                try {
-                    const uriRes = await window.Capacitor.Plugins.Filesystem.getUri({ path: savedName, directory: 'DATA' });
-                    if (uriRes && uriRes.uri && window.Capacitor.convertFileSrc) {
-                        audioSrc = window.Capacitor.convertFileSrc(uriRes.uri);
-                    }
-                } catch (e) {}
-            }
 
             const safeTitleArg = file.name.replace(/'/g, "\\'");
             const rightSlotControls = isSaved
@@ -1644,10 +1731,7 @@
                 <div class="item-card">
                     <div class="item-title">🎙️ ${displayTitle}</div>
                     <div class="minimal-player">
-                        <audio id="audio-el-${uid}" preload="${isMp3 ? 'metadata' : 'none'}" src="${audioSrc}" data-orig-url="${fileUrl}" data-saved-name="${savedName}"
-                            ontimeupdate="onAudioTimeUpdate('${uid}')"
-                            onloadedmetadata="onAudioTimeUpdate('${uid}')"
-                            onended="onAudioEnded('${uid}')"></audio>
+                        <audio id="audio-el-${uid}" preload="none" data-orig-url="${fileUrl}" data-saved-name="${savedName}"></audio>
                         <input type="range" id="seek-${uid}" class="minimal-seek-slider" value="0" min="0" max="100" step="0.1"
                             onchange="onSeekInput('${uid}', this.value)">
                         <div class="minimal-controls-row">
@@ -1694,88 +1778,6 @@
                     `;
                 } else { oldDropdownWrapper.innerHTML = ''; }
             }
-        }
-
-        async function saveAudioInApp(url, fileName, uid) {
-            if (!navigator.onLine) return alert("অডিও ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন!");
-
-            const btn = document.getElementById(`dl-btn-${uid}`);
-            const box = document.getElementById(`dl-box-${uid}`);
-            const fill = document.getElementById(`dl-fill-${uid}`);
-            const text = document.getElementById(`dl-text-${uid}`);
-
-            if (!btn || btn.disabled) return;
-            btn.disabled = true;
-            btn.innerHTML = SVG_SPINNER;
-            box.style.display = "block";
-            fill.style.width = "10%";
-            text.style.color = "var(--player-black)";
-            text.innerText = "ডাউনলোড শুরু হচ্ছে... ১০%";
-
-            let progressTimer = null;
-
-            try {
-                const isMp3 = url.toLowerCase().endsWith('.mp3');
-                const safeFileName = `deeni_audio_${uid}_${Date.now()}.${isMp3 ? 'mp3' : 'opus'}`;
-
-                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-                    const { Filesystem } = window.Capacitor.Plugins;
-                    let fakeProgress = 14;
-                    progressTimer = setInterval(() => {
-                        if (fakeProgress < 92) {
-                            fakeProgress += 4;
-                            fill.style.width = fakeProgress + "%";
-                            text.innerText = `ডাউনলোড হচ্ছে... ${fakeProgress}%`;
-                        }
-                    }, 450);
-
-                    const dlResult = await Filesystem.downloadFile({ url: url, path: safeFileName, directory: 'DATA' });
-                    clearInterval(progressTimer); progressTimer = null;
-
-                    if (dlResult && dlResult.path) {
-                        saveAudioMetadata({ name: fileName, url: url, safeName: safeFileName, localUri: dlResult.path });
-                        fill.style.width = "100%";
-                        text.style.color = "#15803d";
-                        text.innerText = "✅ সেভ সম্পন্ন!";
-                        setTimeout(() => { isAudioLoaded = false; fetchAudiosFromArchive(); }, 600);
-                        return;
-                    }
-                }
-
-                const response = await fetch(url, { mode: 'cors', redirect: 'follow' });
-                if (!response.ok) throw new Error("সার্ভার সংযোগ ব্যর্থ");
-                const blob = await response.blob();
-                const cache = await caches.open(AUDIO_CACHE_NAME);
-                await cache.put(url, new Response(blob));
-
-                saveAudioMetadata({ name: fileName, url: url });
-                fill.style.width = "100%";
-                text.style.color = "#15803d";
-                text.innerText = "✅ সেভ সম্পন্ন!";
-                setTimeout(() => { isAudioLoaded = false; fetchAudiosFromArchive(); }, 600);
-
-            } catch (error) {
-                if (progressTimer) clearInterval(progressTimer);
-                fill.style.width = "0%";
-                text.style.color = "#dc2626";
-                text.innerText = "❌ ব্যর্থ হয়েছে, আবার চেষ্টা করুন।";
-                btn.innerHTML = SVG_DOWNLOAD;
-                btn.disabled = false;
-            }
-        }
-
-        async function deleteOfflineAudio(url, fileName, uid) {
-            if (!confirm("অফলাইন মেমোরি থেকে এই অডিওটি মুছে ফেলতে চান?")) return;
-            const savedItem = getSavedAudioList().find(item => item.name === fileName);
-            delete pcmMemoryCache[uid];
-
-            if (savedItem && savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-                try { await window.Capacitor.Plugins.Filesystem.deleteFile({ path: savedItem.safeName, directory: 'DATA' }); } catch (e) {}
-            }
-            try { const cache = await caches.open(AUDIO_CACHE_NAME); await cache.delete(url); } catch (e) {}
-            removeAudioMetadata(fileName);
-            isAudioLoaded = false;
-            fetchAudiosFromArchive();
         }
 
         // ==========================================
@@ -1836,10 +1838,10 @@
             if (!navigator.onLine) return alert("কিতাবটি প্রথমবার ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন।");
 
             if (box) box.style.display = 'block';
-            if (fill) fill.style.width = '10%';
-            if (text) { text.style.color = 'var(--player-black)'; text.innerText = 'Documents/Kitab ফোল্ডারে ডাউনলোড হচ্ছে... ১০%'; }
+            if (fill) fill.style.width = '5%';
+            if (text) { text.style.color = 'var(--player-black)'; text.innerText = 'Documents/Kitab ফোল্ডারে ডাউনলোড হচ্ছে...'; }
 
-            let fakeTimer = null;
+            let progListener = null;
             try {
                 try { await Filesystem.mkdir({ path: 'Kitab', directory: 'DOCUMENTS', recursive: true }); } catch (mkErr) {}
 
@@ -1847,17 +1849,20 @@
                 const fileName = `${cleanName}.pdf`;
                 const filePath = `Kitab/${fileName}`;
 
-                let fakePct = 15;
-                fakeTimer = setInterval(() => {
-                    if (fakePct < 92) {
-                        fakePct += 5;
-                        if (fill) fill.style.width = fakePct + '%';
-                        if (text) text.innerText = `ডাউনলোড হচ্ছে... ${toBnDigits(fakePct)}%`;
-                    }
-                }, 400);
+                if (typeof Filesystem.addListener === 'function') {
+                    progListener = await Filesystem.addListener('progress', (prog) => {
+                        if (prog && prog.contentLength > 0) {
+                            const pct = Math.min(99, Math.round((prog.bytes / prog.contentLength) * 100));
+                            const recMB = (prog.bytes / 1048576).toFixed(1);
+                            const totMB = (prog.contentLength / 1048576).toFixed(1);
+                            if (fill) fill.style.width = pct + '%';
+                            if (text) text.innerText = `ডাউনলোড হচ্ছে: ${toBnDigits(recMB)} MB / ${toBnDigits(totMB)} MB (${toBnDigits(pct)}%)`;
+                        }
+                    });
+                }
 
-                const dlRes = await Filesystem.downloadFile({ url: fullUrl, path: filePath, directory: 'DOCUMENTS' });
-                clearInterval(fakeTimer); fakeTimer = null;
+                const dlRes = await Filesystem.downloadFile({ url: fullUrl, path: filePath, directory: 'DOCUMENTS', progress: true });
+                if (progListener && progListener.remove) { progListener.remove(); progListener = null; }
 
                 if (dlRes && dlRes.path) {
                     const uriRes = await Filesystem.getUri({ path: filePath, directory: 'DOCUMENTS' });
@@ -1868,7 +1873,7 @@
                     await openExternalPdfFile(uriRes.uri || dlRes.path, fullUrl, title);
                 } else { throw new Error("Download failed"); }
             } catch (err) {
-                if (fakeTimer) clearInterval(fakeTimer);
+                if (progListener && progListener.remove) progListener.remove();
                 if (fill) fill.style.width = '0%';
                 if (text) { text.style.color = '#dc2626'; text.innerText = '❌ ডাউনলোড ব্যর্থ হয়েছে। ব্রাউজারে খোলা হচ্ছে...'; }
                 window.open(fullUrl, '_system');
