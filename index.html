@@ -5,12 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>দ্বীনি মেহনত</title>
     <meta name="theme-color" content="#164431">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>
-        if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
-    </script>
     <style>
         :root {
             --green-primary: #164431;
@@ -109,7 +103,6 @@
             width: 100%;
         }
 
-        /* TXT প্রবন্ধ ফুল-স্ক্রিন মোড */
         body.fullscreen-reading header,
         body.fullscreen-reading nav,
         body.fullscreen-reading .font-control-bar {
@@ -141,12 +134,13 @@
             transform: rotate(90deg) !important;
             transform-origin: top left !important;
             overflow: hidden !important;
-            z-index: 9990 !important;
+            z-index: 9999 !important;
         }
 
         body.forced-landscape main {
             width: 100vh !important;
             height: 100vw !important;
+            padding: 6px 12px !important;
         }
 
         .tab-section {
@@ -456,195 +450,6 @@
             color: var(--text-muted);
         }
 
-        /* ডেডিকেটেড ফুল-স্ক্রিন Foxit স্টাইল PDF ওভারলে */
-        #pdf-fullscreen-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            background: #1e1f22;
-            z-index: 10000;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        #pdf-fullscreen-overlay.open {
-            display: flex;
-        }
-
-        body.forced-landscape #pdf-fullscreen-overlay {
-            width: 100vh !important;
-            height: 100vw !important;
-        }
-
-        .pdf-minimal-bar {
-            flex-shrink: 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #18181b;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-            padding: 8px 10px;
-            color: #f4f4f5;
-            gap: 8px;
-        }
-
-        .pdf-page-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 3px 8px;
-            border-radius: 6px;
-            font-size: 12px;
-        }
-
-        .pdf-page-input {
-            width: 44px;
-            padding: 2px 4px;
-            border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: #27272a;
-            color: #ffffff;
-            font-weight: bold;
-            text-align: center;
-            font-size: 12px;
-            outline: none;
-        }
-
-        .pdf-min-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .pdf-min-btn {
-            background: rgba(255, 255, 255, 0.12);
-            color: #f4f4f5;
-            border: none;
-            border-radius: 6px;
-            height: 30px;
-            padding: 0 9px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .pdf-min-btn:active,
-        .pdf-min-btn.active-mode {
-            background: var(--gold-main);
-            color: #18181b;
-        }
-
-        #pdf-zoom-badge {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(24, 24, 27, 0.88);
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: bold;
-            padding: 4px 12px;
-            border-radius: 20px;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-            z-index: 10005;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        #pdf-zoom-badge.visible {
-            opacity: 1;
-        }
-
-        #pdf-scroll-viewport {
-            flex: 1;
-            width: 100%;
-            overflow: auto;
-            -webkit-overflow-scrolling: touch;
-            touch-action: pan-x pan-y;
-            padding: 10px 6px 40px 6px;
-            position: relative;
-        }
-
-        #pdf-zoom-stage {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            min-width: 100%;
-            width: max-content;
-            margin: 0 auto;
-            transform-origin: 0 0;
-            will-change: transform;
-        }
-
-        .pdf-loader-card {
-            max-width: 320px;
-            margin: 60px auto;
-            background: #27272a;
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 12px;
-            padding: 20px 16px;
-            text-align: center;
-            color: var(--gold-text);
-        }
-
-        .pdf-progress-track {
-            width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 12px 0 8px 0;
-        }
-
-        .pdf-progress-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--gold-main);
-            transition: width 0.2s ease;
-        }
-
-        .pdf-page-canvas-box {
-            background: #ffffff;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .pdf-page-canvas-box canvas {
-            display: block;
-        }
-
-        .pdf-page-num-tag {
-            position: absolute;
-            bottom: 6px;
-            right: 8px;
-            background: rgba(24, 24, 27, 0.72);
-            color: #e4e4e7;
-            font-size: 10px;
-            padding: 2px 6px;
-            border-radius: 4px;
-            pointer-events: none;
-        }
-
-        .pdf-iframe-viewer {
-            width: 100%;
-            height: 100%;
-            border: none;
-            background: #ffffff;
-            display: block;
-        }
-
         .book-chapter-heading {
             background: linear-gradient(135deg, var(--green-soft) 0%, #ffffff 100%);
             border-left: 4px solid var(--gold-main);
@@ -814,7 +619,7 @@
 
         .dl-status-box {
             display: none;
-            margin-top: 2px;
+            margin-top: 8px;
             background: #f4f4f5;
             border: 1px solid #d4d4d8;
             border-radius: 6px;
@@ -835,7 +640,7 @@
         .dl-progress-fill {
             height: 100%;
             width: 0%;
-            background: var(--player-black);
+            background: var(--green-primary);
             transition: width 0.3s ease;
         }
 
@@ -1184,29 +989,6 @@
         </section>
     </main>
 
-    <!-- ডেডিকেটেড ফুল-স্ক্রিন PDF রিডার ওভারলে -->
-    <div id="pdf-fullscreen-overlay">
-        <div class="pdf-minimal-bar">
-            <div class="pdf-page-pill">
-                <input type="number" id="active-pdf-page-input" class="pdf-page-input" value="1" min="1" onchange="jumpToActivePdfPage(this.value)">
-                <span>/ <b id="active-pdf-total-pages">...</b></span>
-            </div>
-            <div class="pdf-min-actions">
-                <button type="button" class="pdf-min-btn" title="জুম আউট" onclick="stepActivePdfZoom(-0.25)">➖</button>
-                <button type="button" class="pdf-min-btn" title="স্ক্রিন ফিট" onclick="fitActivePdfToScreen()">Fit</button>
-                <button type="button" class="pdf-min-btn" title="জুম ইন" onclick="stepActivePdfZoom(0.25)">➕</button>
-                <button type="button" class="pdf-min-btn rotate-mode-btn" title="আড়াআড়ি" onclick="toggleLandscapeReading(event, this)">⟳</button>
-                <button type="button" class="pdf-min-btn" title="মুছুন" onclick="deleteActiveOfflinePdf()">🗑️</button>
-                <button type="button" class="pdf-min-btn" title="বন্ধ করুন" onclick="closePdfOverlay()" style="background: rgba(220,38,38,0.85); color: #fff;">✕</button>
-            </div>
-        </div>
-        <div id="pdf-zoom-badge">১০০%</div>
-        <div id="pdf-status-box"></div>
-        <div id="pdf-scroll-viewport">
-            <div id="pdf-zoom-stage"></div>
-        </div>
-    </div>
-
     <nav>
         <button type="button" class="nav-item active" data-tab="audio" onclick="switchTab('audio', this)">
             <span class="nav-icon">🎧</span><span>বয়ান</span>
@@ -1231,7 +1013,7 @@
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
         const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v4";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v17";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v18";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1240,13 +1022,9 @@
 
         let activeSocialLinks = { telegram: "", whatsapp: "", youtube: "" };
         const activeBlobUrls = {};
-        const streamingCacheUrls = {};
         let sliderInterval = null;
         let currentSlideIdx = 0;
         let totalSlidesCount = 0;
-
-        // অ্যাক্টিভ PDF স্টেট
-        let activePdfState = null;
 
         const SVG_PLAY = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 2px;"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
         const SVG_PAUSE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
@@ -1337,8 +1115,6 @@
 
         function switchTab(tabName, btnElement) {
             exitFullscreenReading();
-            closePdfOverlay();
-
             currentActiveTab = tabName;
             sessionStorage.setItem('active_app_tab', tabName);
 
@@ -1389,8 +1165,10 @@
             return toBnDigits(`${mins}:${secs < 10 ? '0' + secs : secs}`);
         }
 
-        // অডিও ফিক্স: সরাসরি প্লে -> ব্যর্থ হলে Capacitor নেটিভ CACHE ডাউনলোড (.ogg নামে যাতে Android প্লে করে)
-        async function togglePlayAudio(uid) {
+        // ==========================================
+        // অডিও প্লেব্যাক (সরাসরি নেটিভ + ক্যাশ ফলব্যাক)
+        // ==========================================
+        function togglePlayAudio(uid) {
             const audio = document.getElementById(`audio-el-${uid}`);
             const btn = document.getElementById(`play-btn-${uid}`);
             if (!audio) return;
@@ -1411,66 +1189,45 @@
             }
 
             if (btn) btn.innerHTML = SVG_SPINNER;
-            const rawUrl = audio.dataset.origUrl || audio.getAttribute('src') || '';
 
-            // ১. আগে থেকেই ক্যাশ করা লোকাল ফাইল থাকলে সরাসরি প্লে
-            if (streamingCacheUrls[rawUrl]) {
-                try {
-                    if (audio.src !== streamingCacheUrls[rawUrl]) {
-                        audio.src = streamingCacheUrls[rawUrl];
-                    }
-                    await audio.play();
+            // সরাসরি প্লে কল (ইউজার জেসচার অক্ষুণ্ণ রেখে)
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
                     if (btn) btn.innerHTML = SVG_PAUSE;
-                    return;
-                } catch (e) {}
-            }
+                }).catch(async (err) => {
+                    console.warn("Direct play error:", err.name, err.message);
 
-            // ২. সরাসরি প্লে করার চেষ্টা (লোকাল সেভ করা ফাইল বা MP3 বা ব্রাউজার)
-            try {
-                await audio.play();
-                if (btn) btn.innerHTML = SVG_PAUSE;
-                return;
-            } catch (directErr) {
-                console.warn("Direct play failed:", directErr);
-            }
-
-            // ৩. Capacitor APK-তে নেটিভ CACHE ডাউনলোড (.ogg এক্সটেনশন দিয়ে যাতে Android WebView চেনে)
-            const isCapacitorNative = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
-            if (isCapacitorNative && navigator.onLine && rawUrl.startsWith('http')) {
-                try {
-                    const { Filesystem } = window.Capacitor.Plugins;
-                    const ext = rawUrl.toLowerCase().endsWith('.mp3') ? 'mp3' : 'ogg';
-                    const cacheFileName = `stream_cache_${uid}.${ext}`;
-
-                    const dlRes = await Filesystem.downloadFile({
-                        url: rawUrl,
-                        path: cacheFileName,
-                        directory: 'CACHE'
-                    });
-
-                    if (dlRes && dlRes.path) {
-                        const uriRes = await Filesystem.getUri({
-                            path: cacheFileName,
-                            directory: 'CACHE'
-                        });
-                        const playableSrc = window.Capacitor.convertFileSrc(uriRes.uri || dlRes.path);
-                        streamingCacheUrls[rawUrl] = playableSrc;
-                        audio.src = playableSrc;
-                        audio.load();
-                        await audio.play();
-                        if (btn) btn.innerHTML = SVG_PAUSE;
+                    if (!navigator.onLine) {
+                        if (btn) btn.innerHTML = SVG_PLAY;
+                        alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড করে শুনুন।");
                         return;
                     }
-                } catch (capErr) {
-                    console.warn("Capacitor cache stream failed:", capErr);
-                }
-            }
 
-            if (btn) btn.innerHTML = SVG_PLAY;
-            if (!navigator.onLine) {
-                alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড করে শুনুন।");
-            } else {
-                alert("অডিওটি প্লে করা যাচ্ছে না। ডানপাশের ডাউনলোড বাটনে চেপে সেভ করে চেষ্টা করুন।");
+                    // ফলব্যাক: Capacitor Native Cache (.ogg নামে)
+                    const rawUrl = audio.dataset.origUrl || audio.getAttribute('src') || '';
+                    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && rawUrl.startsWith('http')) {
+                        try {
+                            const { Filesystem } = window.Capacitor.Plugins;
+                            const ext = rawUrl.toLowerCase().endsWith('.mp3') ? 'mp3' : 'ogg';
+                            const cacheName = `stream_${uid}.${ext}`;
+                            const dl = await Filesystem.downloadFile({ url: rawUrl, path: cacheName, directory: 'CACHE' });
+                            if (dl && dl.path) {
+                                const uriRes = await Filesystem.getUri({ path: cacheName, directory: 'CACHE' });
+                                audio.src = window.Capacitor.convertFileSrc(uriRes.uri || dl.path);
+                                audio.load();
+                                await audio.play();
+                                if (btn) btn.innerHTML = SVG_PAUSE;
+                                return;
+                            }
+                        } catch (capErr) {
+                            console.warn("Cache play error:", capErr);
+                        }
+                    }
+
+                    if (btn) btn.innerHTML = SVG_PLAY;
+                    alert(`অডিওটি প্লে করা যাচ্ছে না (${err.name || 'Error'})। ডানপাশের ডাউনলোড বাটনে চেপে সেভ করে চেষ্টা করুন।`);
+                });
             }
         }
 
@@ -1657,12 +1414,11 @@
             const isSaved = Boolean(savedItem);
 
             let audioSrc = fileUrl;
-            let preloadMode = "none";
+            let preloadMode = "metadata";
 
             if (isSaved) {
                 if (activeBlobUrls[file.name]) {
                     audioSrc = activeBlobUrls[file.name];
-                    preloadMode = "metadata";
                 } else if (savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     try {
                         const { Filesystem } = window.Capacitor.Plugins;
@@ -1670,7 +1426,6 @@
                         if (uriRes && uriRes.uri && window.Capacitor.convertFileSrc) {
                             audioSrc = window.Capacitor.convertFileSrc(uriRes.uri);
                             activeBlobUrls[file.name] = audioSrc;
-                            preloadMode = "metadata";
                         }
                     } catch (readErr) {}
                 } else if (cache && fileUrl) {
@@ -1679,7 +1434,6 @@
                         if (cachedResponse) {
                             audioSrc = URL.createObjectURL(await cachedResponse.blob());
                             activeBlobUrls[file.name] = audioSrc;
-                            preloadMode = "metadata";
                         }
                     } catch (e) {}
                 }
@@ -1769,7 +1523,6 @@
             let progressTimer = null;
 
             try {
-                // .opus ফাইলকে .ogg নামে সেভ করা হচ্ছে যাতে Android convertFileSrc audio/ogg হিসেবে প্লে করে
                 const isMp3 = url.toLowerCase().endsWith('.mp3');
                 const safeFileName = `deeni_audio_${uid}_${Date.now()}.${isMp3 ? 'mp3' : 'ogg'}`;
 
@@ -1833,6 +1586,132 @@
             removeAudioMetadata(fileName);
             isAudioLoaded = false;
             fetchAudiosFromArchive();
+        }
+
+        // ==========================================
+        // PDF ডাউনলোড (Documents/Kitab ফোল্ডারে) ও এক্সটার্নাল রিডারে ওপেন
+        // ==========================================
+        function getSavedKitabList() {
+            try { return JSON.parse(localStorage.getItem('user_kitab_external_pdfs_v1')) || {}; }
+            catch (e) { return {}; }
+        }
+        function saveKitabMetadata(url, info) {
+            const map = getSavedKitabList();
+            map[url] = info;
+            localStorage.setItem('user_kitab_external_pdfs_v1', JSON.stringify(map));
+        }
+
+        async function openExternalPdfFile(fileUri, fallbackUrl, title) {
+            if (window.Capacitor && window.Capacitor.Plugins) {
+                const { FileOpener, Share } = window.Capacitor.Plugins;
+                // ১. FileOpener প্লাগইন থাকলে সরাসরি Open With ডায়ালগ
+                if (FileOpener && typeof FileOpener.open === 'function') {
+                    try {
+                        await FileOpener.open({ filePath: fileUri, contentType: 'application/pdf' });
+                        return true;
+                    } catch (e) {}
+                }
+                // ২. Share প্লাগইন থাকলে সিস্টেম শেয়ার/ওপেন মেনু
+                if (Share && typeof Share.share === 'function') {
+                    try {
+                        await Share.share({ title: title, url: fileUri, dialogTitle: 'কিতাবটি পড়ার জন্য PDF রিডার বেছে নিন' });
+                        return true;
+                    } catch (e) {}
+                }
+            }
+            // ৩. সিস্টেম ব্রাউজার/ডাউনলোড ম্যানেজার ফোলব্যাক
+            window.open(fallbackUrl, '_system');
+            return false;
+        }
+
+        async function downloadAndOpenPdf(idx, pdfUrl, title) {
+            const fullUrl = pdfUrl.startsWith('http') ? pdfUrl : `${REMOTE_BASE_URL}${pdfUrl}`;
+            const box = document.getElementById(`pdf-dl-box-${idx}`);
+            const fill = document.getElementById(`pdf-dl-fill-${idx}`);
+            const text = document.getElementById(`pdf-dl-text-${idx}`);
+            const badge = document.getElementById(`pdf-badge-${idx}`);
+
+            const isCapacitorNative = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
+
+            // সাধারণ ব্রাউজারে থাকলে সরাসরি ডাউনলোড / ওপেন
+            if (!isCapacitorNative) {
+                window.open(fullUrl, '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            const { Filesystem } = window.Capacitor.Plugins;
+            const savedMap = getSavedKitabList();
+            const existing = savedMap[fullUrl];
+
+            // আগে থেকেই Documents/Kitab ফোল্ডারে সেভ থাকলে সরাসরি ওপেন
+            if (existing && existing.path) {
+                try {
+                    const uriRes = await Filesystem.getUri({ path: existing.path, directory: 'DOCUMENTS' });
+                    if (uriRes && uriRes.uri) {
+                        const opened = await openExternalPdfFile(uriRes.uri, fullUrl, title);
+                        if (!opened) {
+                            alert(`কিতাবটি ফোনের Documents/Kitab ফোল্ডারে সেভ করা আছে।\nফাইল: ${existing.fileName}`);
+                        }
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            if (!navigator.onLine) {
+                alert("কিতাবটি প্রথমবার ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন।");
+                return;
+            }
+
+            if (box) box.style.display = 'block';
+            if (fill) fill.style.width = '10%';
+            if (text) { text.style.color = 'var(--player-black)'; text.innerText = 'Documents/Kitab ফোল্ডারে ডাউনলোড হচ্ছে... ১০%'; }
+
+            let fakeTimer = null;
+            try {
+                // Documents/Kitab ফোল্ডার তৈরি (যদি না থাকে)
+                try {
+                    await Filesystem.mkdir({ path: 'Kitab', directory: 'DOCUMENTS', recursive: true });
+                } catch (mkErr) {}
+
+                const cleanName = (title || 'kitab').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 60) || `kitab_${Date.now()}`;
+                const fileName = `${cleanName}.pdf`;
+                const filePath = `Kitab/${fileName}`;
+
+                let fakePct = 15;
+                fakeTimer = setInterval(() => {
+                    if (fakePct < 92) {
+                        fakePct += 5;
+                        if (fill) fill.style.width = fakePct + '%';
+                        if (text) text.innerText = `ডাউনলোড হচ্ছে... ${toBnDigits(fakePct)}%`;
+                    }
+                }, 400);
+
+                const dlRes = await Filesystem.downloadFile({
+                    url: fullUrl,
+                    path: filePath,
+                    directory: 'DOCUMENTS'
+                });
+
+                clearInterval(fakeTimer); fakeTimer = null;
+
+                if (dlRes && dlRes.path) {
+                    const uriRes = await Filesystem.getUri({ path: filePath, directory: 'DOCUMENTS' });
+                    saveKitabMetadata(fullUrl, { path: filePath, fileName: fileName, uri: uriRes.uri || dlRes.path });
+
+                    if (fill) fill.style.width = '100%';
+                    if (text) { text.style.color = '#15803d'; text.innerText = `✅ Documents/Kitab/${fileName} সেভ হয়েছে!`; }
+                    if (badge) badge.innerText = '✅ ওপেন করুন ▶';
+
+                    await openExternalPdfFile(uriRes.uri || dlRes.path, fullUrl, title);
+                } else {
+                    throw new Error("Download failed");
+                }
+            } catch (err) {
+                if (fakeTimer) clearInterval(fakeTimer);
+                if (fill) fill.style.width = '0%';
+                if (text) { text.style.color = '#dc2626'; text.innerText = '❌ ডাউনলোড ব্যর্থ হয়েছে। ব্রাউজারে খোলা হচ্ছে...'; }
+                window.open(fullUrl, '_system');
+            }
         }
 
         // নামাজের সময়সূচি
@@ -2002,9 +1881,6 @@
                 document.querySelectorAll('.rotate-mode-btn').forEach(b => b.classList.remove('active-mode'));
                 if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
             }
-            if (activePdfState && !activePdfState.isIframe) {
-                setTimeout(() => fitActivePdfToScreen(), 150);
-            }
         }
 
         function formatBookWithTOC(rawText, articleIdx) {
@@ -2058,375 +1934,6 @@
             if (!e.target.closest('.toc-floating-corner')) document.querySelectorAll('.toc-dropdown-panel').forEach(p => p.classList.remove('open'));
         });
 
-        // ==========================================
-        // ডেডিকেটেড Foxit-স্টাইল PDF ওভারলে ও জুম ইঞ্জিন
-        // ==========================================
-        function getSavedPdfList() {
-            try { return JSON.parse(localStorage.getItem('user_offline_pdf_list_v1')) || []; }
-            catch (e) { return []; }
-        }
-        function savePdfMetadata(pdfObj) {
-            const list = getSavedPdfList().filter(item => item.url !== pdfObj.url);
-            list.push(pdfObj);
-            localStorage.setItem('user_offline_pdf_list_v1', JSON.stringify(list));
-        }
-        function removePdfMetadata(pdfUrl) {
-            const list = getSavedPdfList().filter(item => item.url !== pdfUrl);
-            localStorage.setItem('user_offline_pdf_list_v1', JSON.stringify(list));
-        }
-        function base64ToUint8Array(base64Str) {
-            let clean = String(base64Str).replace(/\s/g, '');
-            if (clean.startsWith('data:')) clean = clean.split(',')[1] || '';
-            const binary = atob(clean);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            return bytes;
-        }
-
-        function showZoomBadge(ratio) {
-            const badge = document.getElementById('pdf-zoom-badge');
-            if (!badge) return;
-            badge.innerText = `${toBnDigits(Math.round(ratio * 100))}%`;
-            badge.classList.add('visible');
-            clearTimeout(badge._t);
-            badge._t = setTimeout(() => badge.classList.remove('visible'), 1000);
-        }
-
-        function closePdfOverlay() {
-            const overlay = document.getElementById('pdf-fullscreen-overlay');
-            if (overlay) overlay.classList.remove('open');
-            exitFullscreenReading();
-        }
-
-        async function deleteActiveOfflinePdf() {
-            if (!activePdfState) return;
-            if (!confirm("ফোনের স্টোরেজ থেকে এই PDF কিতাবটি মুছে ফেলতে চান?")) return;
-            const fullUrl = activePdfState.fullUrl;
-            const savedItem = getSavedPdfList().find(item => item.url === fullUrl);
-            if (savedItem && savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-                try { await window.Capacitor.Plugins.Filesystem.deleteFile({ path: savedItem.safeName, directory: 'DATA' }); } catch (e) {}
-            }
-            removePdfMetadata(fullUrl);
-            activePdfState = null;
-            alert("✅ কিতাবটি মুছে ফেলা হয়েছে।");
-            closePdfOverlay();
-        }
-
-        // পিঞ্চ-জুম ও ডাবল-ট্যাপ জুম ইভেন্ট (একবারই বাইন্ড হবে)
-        (function initPdfGesturesOnce() {
-            const viewport = document.getElementById('pdf-scroll-viewport');
-            const stage = document.getElementById('pdf-zoom-stage');
-            if (!viewport || !stage) return;
-
-            let isPinching = false, startDist = 0, pinchRatio = 1;
-            let cx = 0, cy = 0, sLeft = 0, sTop = 0, lastTap = 0;
-
-            const dist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-
-            viewport.addEventListener('touchstart', (e) => {
-                if (!activePdfState || activePdfState.isIframe) return;
-                if (e.touches.length === 2) {
-                    isPinching = true;
-                    pinchRatio = 1;
-                    startDist = dist(e.touches[0], e.touches[1]);
-                    const rect = viewport.getBoundingClientRect();
-                    cx = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
-                    cy = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
-                    sLeft = viewport.scrollLeft;
-                    sTop = viewport.scrollTop;
-                }
-            }, { passive: true });
-
-            viewport.addEventListener('touchmove', (e) => {
-                if (!activePdfState || activePdfState.isIframe) return;
-                if (isPinching && e.touches.length === 2 && startDist > 0) {
-                    e.preventDefault();
-                    const raw = dist(e.touches[0], e.touches[1]) / startDist;
-                    const minR = (activePdfState.fitScale * 0.85) / activePdfState.scale;
-                    const maxR = (activePdfState.fitScale * 3.5) / activePdfState.scale;
-                    pinchRatio = Math.min(maxR, Math.max(minR, raw));
-                    stage.style.transform = `scale(${pinchRatio})`;
-                    showZoomBadge((activePdfState.scale * pinchRatio) / activePdfState.fitScale);
-                }
-            }, { passive: false });
-
-            viewport.addEventListener('touchend', (e) => {
-                if (!activePdfState || activePdfState.isIframe) return;
-                if (isPinching && e.touches.length < 2) {
-                    isPinching = false;
-                    stage.style.transform = '';
-                    if (Math.abs(pinchRatio - 1) > 0.04) {
-                        const oldScale = activePdfState.scale;
-                        const newScale = Math.min(activePdfState.fitScale * 3.5, Math.max(activePdfState.fitScale * 0.85, oldScale * pinchRatio));
-                        const actualRatio = newScale / oldScale;
-                        activePdfState.scale = newScale;
-                        renderActivePdfPlaceholders(() => {
-                            viewport.scrollLeft = Math.max(0, (sLeft + cx) * actualRatio - cx);
-                            viewport.scrollTop = Math.max(0, (sTop + cy) * actualRatio - cy);
-                        });
-                    }
-                    pinchRatio = 1;
-                    return;
-                }
-
-                // ডাবল-ট্যাপ জুম
-                if (e.touches.length === 0 && e.changedTouches.length === 1) {
-                    const now = Date.now();
-                    if (now - lastTap < 280) {
-                        lastTap = 0;
-                        const rect = viewport.getBoundingClientRect();
-                        const tx = e.changedTouches[0].clientX - rect.left;
-                        const ty = e.changedTouches[0].clientY - rect.top;
-                        const oldScale = activePdfState.scale;
-                        const newScale = (oldScale > activePdfState.fitScale * 1.15) ? activePdfState.fitScale : activePdfState.fitScale * 1.9;
-                        const ratio = newScale / oldScale;
-                        const ax = viewport.scrollLeft + tx, ay = viewport.scrollTop + ty;
-                        activePdfState.scale = newScale;
-                        showZoomBadge(newScale / activePdfState.fitScale);
-                        renderActivePdfPlaceholders(() => {
-                            viewport.scrollLeft = Math.max(0, ax * ratio - tx);
-                            viewport.scrollTop = Math.max(0, ay * ratio - ty);
-                        });
-                    } else { lastTap = now; }
-                }
-            }, { passive: true });
-        })();
-
-        async function openPdfOverlay(pdfUrl) {
-            const overlay = document.getElementById('pdf-fullscreen-overlay');
-            const statusBox = document.getElementById('pdf-status-box');
-            const stage = document.getElementById('pdf-zoom-stage');
-            const viewport = document.getElementById('pdf-scroll-viewport');
-            const totalEl = document.getElementById('active-pdf-total-pages');
-            if (!overlay || !stage || !viewport) return;
-
-            overlay.classList.add('open');
-            const fullUrl = pdfUrl.startsWith('http') ? pdfUrl : `${REMOTE_BASE_URL}${pdfUrl}`;
-
-            // একই PDF আগে থেকেই লোড করা থাকলে সরাসরি দেখানো
-            if (activePdfState && activePdfState.fullUrl === fullUrl && !activePdfState.isIframe) {
-                return;
-            }
-
-            stage.innerHTML = '';
-            const isCapacitorNative = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
-
-            if (isCapacitorNative) {
-                const { Filesystem } = window.Capacitor.Plugins;
-                let progressListener = null, fakeTimer = null;
-
-                const updateProg = (pct, sub) => {
-                    const pEl = document.getElementById('ov-pdf-pct'), fEl = document.getElementById('ov-pdf-fill'), sEl = document.getElementById('ov-pdf-sub');
-                    if (pEl) pEl.innerText = `${toBnDigits(pct)}%`;
-                    if (fEl) fEl.style.width = `${pct}%`;
-                    if (sEl && sub) sEl.innerText = sub;
-                };
-
-                try {
-                    statusBox.style.display = 'block';
-                    statusBox.innerHTML = `<div class="pdf-loader-card"><div style="font-size:14px;font-weight:bold;">📥 ফোনে সেভ হচ্ছে... <span id="ov-pdf-pct" style="color:#fde047;">০%</span></div><div class="pdf-progress-track"><div id="ov-pdf-fill" class="pdf-progress-fill"></div></div><div id="ov-pdf-sub" style="font-size:11.5px;color:#d5dfd9;">ফাইল যাচাই করা হচ্ছে...</div></div>`;
-
-                    let savedItem = getSavedPdfList().find(item => item.url === fullUrl);
-                    let fileUri = null;
-
-                    if (savedItem && savedItem.safeName) {
-                        try {
-                            const uriRes = await Filesystem.getUri({ path: savedItem.safeName, directory: 'DATA' });
-                            if (uriRes && uriRes.uri) { fileUri = uriRes.uri; updateProg(100, 'অফলাইন স্টোরেজ থেকে খুলছে...'); }
-                        } catch (e) { savedItem = null; }
-                    }
-
-                    if (!fileUri) {
-                        if (!navigator.onLine) throw new Error("প্রথমবার কিতাবটি সেভ করতে ইন্টারনেট চালু করুন।");
-                        const safePdfName = `deeni_kitab_${Date.now()}.pdf`;
-                        let realProg = false;
-                        if (typeof Filesystem.addListener === 'function') {
-                            try {
-                                progressListener = await Filesystem.addListener('progress', (prog) => {
-                                    if (prog && prog.contentLength > 0) {
-                                        realProg = true;
-                                        const pct = Math.min(99, Math.round((prog.bytes / prog.contentLength) * 100));
-                                        updateProg(pct, `${toBnDigits((prog.bytes/1048576).toFixed(1))} MB / ${toBnDigits((prog.contentLength/1048576).toFixed(1))} MB`);
-                                    }
-                                });
-                            } catch (e) {}
-                        }
-                        let fakePct = 8;
-                        fakeTimer = setInterval(() => { if (!realProg && fakePct < 92) { fakePct += 3; updateProg(fakePct, 'ডাউনলোড হচ্ছে...'); } }, 500);
-
-                        const dlResult = await Filesystem.downloadFile({ url: fullUrl, path: safePdfName, directory: 'DATA', progress: true });
-                        clearInterval(fakeTimer); fakeTimer = null;
-                        if (progressListener && progressListener.remove) { progressListener.remove(); progressListener = null; }
-                        if (!dlResult || !dlResult.path) throw new Error("PDF ডাউনলোড ব্যর্থ হয়েছে।");
-
-                        const uriRes = await Filesystem.getUri({ path: safePdfName, directory: 'DATA' });
-                        fileUri = uriRes.uri || dlResult.path;
-                        savePdfMetadata({ url: fullUrl, safeName: safePdfName, uri: fileUri });
-                        updateProg(100, 'কিতাব খুলছে...');
-                    }
-
-                    let pdfDoc = null;
-                    if (window.Capacitor.convertFileSrc) {
-                        try { pdfDoc = await pdfjsLib.getDocument({ url: window.Capacitor.convertFileSrc(fileUri) }).promise; } catch (e) {}
-                    }
-                    if (!pdfDoc) {
-                        const saved = getSavedPdfList().find(item => item.url === fullUrl);
-                        const readRes = await Filesystem.readFile({ path: saved.safeName, directory: 'DATA' });
-                        pdfDoc = await pdfjsLib.getDocument({ data: base64ToUint8Array(readRes.data) }).promise;
-                    }
-
-                    const firstPage = await pdfDoc.getPage(1);
-                    const baseVp = firstPage.getViewport({ scale: 1 });
-                    const containerW = Math.max(280, viewport.clientWidth - 14);
-                    const initScale = containerW / baseVp.width;
-
-                    activePdfState = {
-                        fullUrl: fullUrl,
-                        doc: pdfDoc,
-                        numPages: pdfDoc.numPages,
-                        scale: initScale,
-                        fitScale: initScale,
-                        baseWidth: baseVp.width,
-                        baseHeight: baseVp.height,
-                        renderedPages: new Set(),
-                        renderingPages: new Set(),
-                        observer: null
-                    };
-
-                    if (totalEl) totalEl.innerText = toBnDigits(pdfDoc.numPages);
-                    statusBox.style.display = 'none';
-                    renderActivePdfPlaceholders();
-                    return;
-
-                } catch (err) {
-                    if (fakeTimer) clearInterval(fakeTimer);
-                    if (progressListener && progressListener.remove) progressListener.remove();
-                    statusBox.style.display = 'block';
-                    statusBox.innerHTML = `<div class="pdf-loader-card"><div style="color:#fca5a5;margin-bottom:10px;">❌ ${err.message}</div><button type="button" class="btn-gold" onclick="openPdfOverlay('${pdfUrl}')">🔄 আবার চেষ্টা করুন</button></div>`;
-                    return;
-                }
-            }
-
-            // ব্রাউজার ফোলব্যাক
-            if (totalEl) totalEl.innerText = 'PDF';
-            statusBox.style.display = 'none';
-            activePdfState = { fullUrl: fullUrl, isIframe: true };
-            stage.style.width = '100%';
-            stage.style.height = '100%';
-            stage.innerHTML = `<iframe class="pdf-iframe-viewer" src="https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(fullUrl)}" allowfullscreen></iframe>`;
-        }
-
-        function renderActivePdfPlaceholders(afterCallback = null) {
-            if (!activePdfState || activePdfState.isIframe) return;
-            const viewport = document.getElementById('pdf-scroll-viewport');
-            const stage = document.getElementById('pdf-zoom-stage');
-            if (!viewport || !stage) return;
-
-            if (activePdfState.observer) activePdfState.observer.disconnect();
-            activePdfState.renderedPages.clear();
-            activePdfState.renderingPages.clear();
-
-            const w = Math.floor(activePdfState.baseWidth * activePdfState.scale);
-            const h = Math.floor(activePdfState.baseHeight * activePdfState.scale);
-
-            let html = '';
-            for (let p = 1; p <= activePdfState.numPages; p++) {
-                html += `<div id="ov-page-${p}" class="pdf-page-canvas-box" data-page="${p}" style="width:${w}px; height:${h}px;"><span style="color:#777;font-size:12px;">পৃষ্ঠা ${toBnDigits(p)}...</span><span class="pdf-page-num-tag">${toBnDigits(p)} / ${toBnDigits(activePdfState.numPages)}</span></div>`;
-            }
-            stage.innerHTML = html;
-
-            if (typeof afterCallback === 'function') afterCallback();
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const pageNum = parseInt(entry.target.dataset.page);
-                        renderSingleActivePdfPage(pageNum);
-                        const pageInput = document.getElementById('active-pdf-page-input');
-                        if (pageInput && document.activeElement !== pageInput) pageInput.value = pageNum;
-                    }
-                });
-            }, { root: viewport, rootMargin: '500px 0px' });
-
-            activePdfState.observer = observer;
-            for (let p = 1; p <= activePdfState.numPages; p++) {
-                const box = document.getElementById(`ov-page-${p}`);
-                if (box) observer.observe(box);
-            }
-
-            const curP = parseInt(document.getElementById('active-pdf-page-input')?.value) || 1;
-            renderSingleActivePdfPage(curP);
-            if (curP + 1 <= activePdfState.numPages) renderSingleActivePdfPage(curP + 1);
-        }
-
-        async function renderSingleActivePdfPage(pageNum) {
-            if (!activePdfState || activePdfState.renderedPages.has(pageNum) || activePdfState.renderingPages.has(pageNum)) return;
-            const box = document.getElementById(`ov-page-${pageNum}`);
-            if (!box) return;
-
-            activePdfState.renderingPages.add(pageNum);
-            try {
-                const page = await activePdfState.doc.getPage(pageNum);
-                const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-                const vp = page.getViewport({ scale: activePdfState.scale });
-
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                canvas.width = Math.floor(vp.width * dpr);
-                canvas.height = Math.floor(vp.height * dpr);
-                canvas.style.width = `${Math.floor(vp.width)}px`;
-                canvas.style.height = `${Math.floor(vp.height)}px`;
-
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                await page.render({ canvasContext: ctx, viewport: vp }).promise;
-
-                box.style.width = `${Math.floor(vp.width)}px`;
-                box.style.height = `${Math.floor(vp.height)}px`;
-                box.innerHTML = '';
-                box.appendChild(canvas);
-
-                const tag = document.createElement('span');
-                tag.className = 'pdf-page-num-tag';
-                tag.innerText = `${toBnDigits(pageNum)} / ${toBnDigits(activePdfState.numPages)}`;
-                box.appendChild(tag);
-
-                activePdfState.renderedPages.add(pageNum);
-            } catch (e) {} finally {
-                activePdfState.renderingPages.delete(pageNum);
-            }
-        }
-
-        function stepActivePdfZoom(delta) {
-            if (!activePdfState || activePdfState.isIframe) return;
-            const newScale = Math.min(activePdfState.fitScale * 3.5, Math.max(activePdfState.fitScale * 0.85, activePdfState.scale + delta));
-            activePdfState.scale = newScale;
-            showZoomBadge(newScale / activePdfState.fitScale);
-            renderActivePdfPlaceholders();
-        }
-
-        function fitActivePdfToScreen() {
-            if (!activePdfState || activePdfState.isIframe) return;
-            const viewport = document.getElementById('pdf-scroll-viewport');
-            if (!viewport) return;
-            const containerW = Math.max(280, viewport.clientWidth - 14);
-            activePdfState.fitScale = containerW / activePdfState.baseWidth;
-            activePdfState.scale = activePdfState.fitScale;
-            showZoomBadge(1);
-            renderActivePdfPlaceholders(() => { viewport.scrollLeft = 0; });
-        }
-
-        function jumpToActivePdfPage(val) {
-            if (!activePdfState || activePdfState.isIframe) return;
-            let p = parseInt(val);
-            if (isNaN(p) || p < 1) p = 1;
-            if (p > activePdfState.numPages) p = activePdfState.numPages;
-            const box = document.getElementById(`ov-page-${p}`);
-            if (box) {
-                renderSingleActivePdfPage(p);
-                box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
         async function renderArticles(articles) {
             const container = document.getElementById('article-list');
             if (!container) return;
@@ -2436,19 +1943,29 @@
                 return;
             }
             container.className = '';
+            const savedKitabs = getSavedKitabList();
             let html = '';
+
             for (let idx = 0; idx < articles.length; idx++) {
                 const item = articles[idx];
                 const isPdf = (item.type === 'pdf') || (item.file && item.file.toLowerCase().endsWith('.pdf'));
 
                 if (isPdf) {
                     const pdfUrl = (item.file || '').replace(/'/g, "\\'");
+                    const fullUrl = item.file && item.file.startsWith('http') ? item.file : `${REMOTE_BASE_URL}${item.file || ''}`;
+                    const safeTitle = (item.title || 'কিতাব').replace(/'/g, "\\'");
+                    const isAlreadySaved = Boolean(savedKitabs[fullUrl]);
+
                     html += `
-                        <div class="item-card" onclick="openPdfOverlay('${pdfUrl}')" style="cursor: pointer;">
+                        <div class="item-card" onclick="downloadAndOpenPdf(${idx}, '${pdfUrl}', '${safeTitle}')" style="cursor: pointer;">
                             <div class="item-title">📕 ${item.title || 'শিরোনামহীন কিতাব'}</div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
                                 <span class="item-date">তারিখ: ${item.date || '—'} • PDF কিতাব</span>
-                                <span style="font-size: 13px; font-weight: bold; color: var(--green-primary);">পড়ুন ▶</span>
+                                <span id="pdf-badge-${idx}" style="font-size: 13px; font-weight: bold; color: var(--green-primary);">${isAlreadySaved ? '✅ ওপেন করুন ▶' : '📥 ডাউনলোড ও পড়ুন'}</span>
+                            </div>
+                            <div id="pdf-dl-box-${idx}" class="dl-status-box">
+                                <div class="dl-progress-track"><div id="pdf-dl-fill-${idx}" class="dl-progress-fill"></div></div>
+                                <div id="pdf-dl-text-${idx}" style="font-weight: bold;">ডাউনলোড হচ্ছে...</div>
                             </div>
                         </div>
                     `;
