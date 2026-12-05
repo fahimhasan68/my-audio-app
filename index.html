@@ -1424,7 +1424,7 @@
             localStorage.setItem('user_offline_audio_list_v3', JSON.stringify(list));
         }
 
-        function base64ToPlayableUrl(base64Str) {
+        function base64ToPlayableUrl(base64Str, mimeType = 'audio/ogg; codecs=opus') {
             let clean = String(base64Str).replace(/\s/g, '');
             if (clean.startsWith('data:')) {
                 clean = clean.split(',')[1] || '';
@@ -1439,7 +1439,7 @@
                 }
                 byteArrays.push(new Uint8Array(byteNumbers));
             }
-            const blob = new Blob(byteArrays, { type: 'audio/ogg; codecs=opus' });
+            const blob = new Blob(byteArrays, { type: mimeType });
             return URL.createObjectURL(blob);
         }
 
@@ -1476,60 +1476,89 @@
             }
 
             if (btn) btn.innerHTML = SVG_SPINNER;
-            const rawUrl = audio.getAttribute('src') || '';
-
-            // আগে থেকেই র‍্যামে Blob তৈরি করা থাকলে সেটি ব্যবহার করা
-            if (streamingBlobCache[rawUrl]) {
-                audio.src = streamingBlobCache[rawUrl];
-            }
+            const currentSrc = audio.currentSrc || audio.getAttribute('src') || '';
 
             try {
+                // ১. সরাসরি প্লে করার চেষ্টা (Local file URI বা MP3/Opus স্ট্রিম)
                 await audio.play();
                 if (btn) btn.innerHTML = SVG_PAUSE;
+                return;
             } catch (directErr) {
-                // অ্যান্ড্রয়েড WebView সরাসরি GitHub .opus স্ট্রিম করতে না পারলে Fetch -> Blob দিয়ে প্লে করা
-                if (!navigator.onLine) {
-                    if (btn) btn.innerHTML = SVG_PLAY;
-                    alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড বাটনে চেপে অফলাইনে সেভ করে নিন।");
-                    return;
-                }
+                console.warn("Direct play failed, trying fallback:", directErr);
+            }
 
+            // ২. অফলাইন ফাইল যদি convertFileSrc দিয়ে না চলে, তবে Blob দিয়ে চেষ্টা
+            if (currentSrc.includes('_capacitor_file_') || currentSrc.startsWith('file://')) {
                 try {
-                    const fetchTargets = [
-                        rawUrl,
-                        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rawUrl)}`,
-                        `https://corsproxy.io/?url=${encodeURIComponent(rawUrl)}`
-                    ];
-
-                    let audioBlob = null;
-                    for (const target of fetchTargets) {
-                        if (!target || target.startsWith('blob:')) continue;
-                        try {
-                            const res = await fetch(target);
-                            if (res.ok) {
-                                const b = await res.blob();
-                                if (b && b.size > 1000) {
-                                    audioBlob = new Blob([b], { type: 'audio/ogg; codecs=opus' });
-                                    break;
-                                }
-                            }
-                        } catch (e) {}
-                    }
-
-                    if (!audioBlob) throw new Error("Audio stream failed");
-
-                    const blobUrl = URL.createObjectURL(audioBlob);
-                    streamingBlobCache[rawUrl] = blobUrl;
+                    const res = await fetch(currentSrc);
+                    const b = await res.blob();
+                    const mime = currentSrc.toLowerCase().endsWith('.mp3') ? 'audio/mpeg' : 'audio/ogg; codecs=opus';
+                    const blobUrl = URL.createObjectURL(new Blob([b], { type: mime }));
                     audio.src = blobUrl;
                     audio.load();
                     await audio.play();
                     if (btn) btn.innerHTML = SVG_PAUSE;
-                } catch (fallbackErr) {
+                    return;
+                } catch (localErr) {
                     if (btn) btn.innerHTML = SVG_PLAY;
-                    alert("অডিওটি প্লে করা যাচ্ছে না। ডানপাশের ডাউনলোড বাটনে চেপে অফলাইনে সেভ করে শুনুন।");
+                    alert("আপনার ফোনের মিডিয়া প্লেয়ার এই .opus ফাইলটি সাপোর্ট করছে না। অনুগ্রহ করে অডিওগুলো .mp3 ফরম্যাটে আপলোড করুন।");
+                    return;
                 }
             }
+
+            // ৩. অনলাইন স্ট্রিমিং ফলব্যাক
+            if (!navigator.onLine) {
+                if (btn) btn.innerHTML = SVG_PLAY;
+                alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড বাটনে চেপে অফলাইনে সেভ করে নিন।");
+                return;
+            }
+
+            try {
+                if (streamingBlobCache[currentSrc]) {
+                    audio.src = streamingBlobCache[currentSrc];
+                    await audio.play();
+                    if (btn) btn.innerHTML = SVG_PAUSE;
+                    return;
+                }
+
+                const fetchTargets = [
+                    currentSrc,
+                    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(currentSrc)}`,
+                    `https://corsproxy.io/?url=${encodeURIComponent(currentSrc)}`
+                ];
+
+                let audioBlob = null;
+                const isMp3 = currentSrc.toLowerCase().endsWith('.mp3');
+                const mimeType = isMp3 ? 'audio/mpeg' : 'audio/ogg; codecs=opus';
+
+                for (const target of fetchTargets) {
+                    if (!target || target.startsWith('blob:')) continue;
+                    try {
+                        const res = await fetch(target);
+                        if (res.ok) {
+                            const b = await res.blob();
+                            if (b && b.size > 1000) {
+                                audioBlob = new Blob([b], { type: mimeType });
+                                break;
+                            }
+                        }
+                    } catch (e) {}
+                }
+
+                if (!audioBlob) throw new Error("Audio stream failed");
+
+                const blobUrl = URL.createObjectURL(audioBlob);
+                streamingBlobCache[currentSrc] = blobUrl;
+                audio.src = blobUrl;
+                audio.load();
+                await audio.play();
+                if (btn) btn.innerHTML = SVG_PAUSE;
+            } catch (fallbackErr) {
+                if (btn) btn.innerHTML = SVG_PLAY;
+                alert("এই ফোনে .opus অডিও সরাসরি প্লে হচ্ছে না। ডানপাশের ডাউনলোড বাটনে চেপে সেভ করুন অথবা অডিওগুলো .mp3 ফরম্যাটে কনভার্ট করুন।");
+            }
         }
+
         function seekAudioStep(uid, deltaSeconds) {
             const audio = document.getElementById(`audio-el-${uid}`);
             if (!audio) return;
@@ -1816,7 +1845,7 @@
         }
 
         async function buildSingleAudioCardHtml(file, uid, savedList, cache) {
-            const displayTitle = file.name.replace(/\.opus$/i, '');
+            const displayTitle = file.name.replace(/\.(opus|mp3|m4a)$/i, '');
             const savedItem = savedList.find(item => item.name === file.name);
             const fileUrl = file.url || (savedItem && savedItem.url) || '';
             const isSaved = Boolean(savedItem);
@@ -1831,17 +1860,17 @@
                 } else if (savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     try {
                         const { Filesystem } = window.Capacitor.Plugins;
-                        const readRes = await Filesystem.readFile({
+                        const uriRes = await Filesystem.getUri({
                             path: savedItem.safeName,
                             directory: 'DATA'
                         });
-                        if (readRes && readRes.data) {
-                            audioSrc = base64ToPlayableUrl(readRes.data);
+                        if (uriRes && uriRes.uri && window.Capacitor.convertFileSrc) {
+                            audioSrc = window.Capacitor.convertFileSrc(uriRes.uri);
                             activeBlobUrls[file.name] = audioSrc;
                             preloadMode = "metadata";
                         }
                     } catch (readErr) {
-                        console.warn("Read file error:", readErr);
+                        console.warn("Get URI error:", readErr);
                     }
                 } else if (cache && fileUrl) {
                     try {
@@ -1974,7 +2003,9 @@
             let progressTimer = null;
 
             try {
-                const safeFileName = `deeni_audio_${uid}_${Date.now()}.opus`;
+                const extMatch = url.match(/\.(mp3|m4a|opus)(\?|$)/i);
+                const fileExt = extMatch ? extMatch[1].toLowerCase() : 'opus';
+                const safeFileName = `deeni_audio_${uid}_${Date.now()}.${fileExt}`;
 
                 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     const { Filesystem } = window.Capacitor.Plugins;
@@ -2020,10 +2051,11 @@
                 const response = await fetch(url, { mode: 'cors', redirect: 'follow' });
                 if (!response.ok) throw new Error("সার্ভার সংযোগ ব্যর্থ");
                 const blob = await response.blob();
+                const mimeType = fileExt === 'mp3' ? 'audio/mpeg' : 'audio/ogg; codecs=opus';
 
                 const cache = await caches.open(AUDIO_CACHE_NAME);
                 await cache.put(url, new Response(blob, {
-                    headers: { 'Content-Type': 'audio/ogg; codecs=opus' }
+                    headers: { 'Content-Type': mimeType }
                 }));
 
                 saveAudioMetadata({ name: fileName, url: url });
@@ -2052,7 +2084,9 @@
             const savedItem = getSavedAudioList().find(item => item.name === fileName);
 
             if (activeBlobUrls[fileName]) {
-                URL.revokeObjectURL(activeBlobUrls[fileName]);
+                if (activeBlobUrls[fileName].startsWith('blob:')) {
+                    URL.revokeObjectURL(activeBlobUrls[fileName]);
+                }
                 delete activeBlobUrls[fileName];
             }
 
@@ -2478,7 +2512,6 @@
             const fullUrl = pdfUrl.startsWith('http') ? pdfUrl : `${REMOTE_BASE_URL}${pdfUrl}`;
             const isCapacitorNative = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
 
-            // ১. অ্যান্ড্রয়েড অ্যাপ (Capacitor APK): সরাসরি ফোনের স্টোরেজে সেভ করে PDF.js দিয়ে ওপেন
             if (isCapacitorNative) {
                 const { Filesystem } = window.Capacitor.Plugins;
                 let progressListener = null;
@@ -2635,7 +2668,6 @@
                 }
             }
 
-            // ২. সাধারণ পিসি/মোবাইল ব্রাউজারে (APK ছাড়া) খুললে ফোলব্যাক
             if (totalPagesEl) totalPagesEl.innerText = 'PDF';
             if (statusEl) {
                 statusEl.style.display = "block";
