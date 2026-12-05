@@ -57,7 +57,6 @@
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
             flex-shrink: 0;
             gap: 8px;
-            transition: all 0.25s ease;
         }
 
         .app-title {
@@ -108,9 +107,9 @@
             padding: 12px;
             padding-bottom: 90px;
             width: 100%;
-            transition: padding 0.2s ease;
         }
 
+        /* TXT প্রবন্ধ ফুল-স্ক্রিন মোড */
         body.fullscreen-reading header,
         body.fullscreen-reading nav,
         body.fullscreen-reading .font-control-bar {
@@ -118,10 +117,9 @@
         }
 
         body.fullscreen-reading main {
-            padding: 0 !important;
+            padding: 4px !important;
             height: 100vh !important;
-            overflow: hidden !important;
-            background-color: #1e1f22;
+            background-color: #fcfcf9;
         }
 
         body.fullscreen-reading .article-card-item:not(.is-open) {
@@ -130,27 +128,8 @@
 
         body.fullscreen-reading .article-card-item.is-open {
             margin-bottom: 0 !important;
-            border-radius: 0 !important;
-            border: none !important;
-            height: 100vh !important;
-            display: flex !important;
-            flex-direction: column !important;
-        }
-
-        body.fullscreen-reading .article-card-item.is-open details {
-            height: 100% !important;
-            display: flex !important;
-            flex-direction: column !important;
-        }
-
-        body.fullscreen-reading .article-card-item.is-open summary {
-            display: none !important;
-        }
-
-        body.fullscreen-reading .article-card-item.is-open .article-content-body {
-            flex: 1 !important;
-            overflow-y: auto !important;
-            height: 100% !important;
+            border-radius: 8px !important;
+            border-left-width: 3px !important;
         }
 
         body.forced-landscape {
@@ -162,14 +141,12 @@
             transform: rotate(90deg) !important;
             transform-origin: top left !important;
             overflow: hidden !important;
-            z-index: 9999 !important;
+            z-index: 9990 !important;
         }
 
-        body.forced-landscape main,
-        body.forced-landscape .article-card-item.is-open {
+        body.forced-landscape main {
             width: 100vh !important;
             height: 100vw !important;
-            padding: 0 !important;
         }
 
         .tab-section {
@@ -417,7 +394,6 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.2s;
             padding: 0;
             font-weight: bold;
             font-size: 14px;
@@ -451,7 +427,6 @@
 
         .toc-dropdown-panel.open {
             display: block !important;
-            animation: fadeIn 0.15s ease;
         }
 
         .toc-panel-header {
@@ -475,31 +450,32 @@
             background: #ffffff;
         }
 
-        .toc-list-item:last-child {
-            border-bottom: none;
-        }
-
-        .toc-list-item:active, .toc-list-item:hover {
-            background: var(--green-soft);
-            color: var(--green-primary);
-            font-weight: bold;
-        }
-
         .toc-list-item.is-sub {
             padding-left: 22px;
             font-size: 12.5px;
             color: var(--text-muted);
         }
 
-        /* মিনিমালিস্ট Foxit/Acrobat স্টাইল PDF রিডার */
-        .pdf-reader-wrapper {
-            background: #1e1f22;
-            display: flex;
-            flex-direction: column;
-            height: 100%;
+        /* ডেডিকেটেড ফুল-স্ক্রিন Foxit স্টাইল PDF ওভারলে */
+        #pdf-fullscreen-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
             width: 100%;
-            position: relative;
+            height: 100%;
+            background: #1e1f22;
+            z-index: 10000;
+            flex-direction: column;
             overflow: hidden;
+        }
+
+        #pdf-fullscreen-overlay.open {
+            display: flex;
+        }
+
+        body.forced-landscape #pdf-fullscreen-overlay {
+            width: 100vh !important;
+            height: 100vw !important;
         }
 
         .pdf-minimal-bar {
@@ -507,12 +483,10 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(24, 24, 27, 0.94);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 7px 10px;
+            background: #18181b;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 8px 10px;
             color: #f4f4f5;
-            z-index: 45;
             gap: 8px;
         }
 
@@ -520,16 +494,15 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.1);
             padding: 3px 8px;
             border-radius: 6px;
             font-size: 12px;
-            color: #e4e4e7;
         }
 
         .pdf-page-input {
-            width: 42px;
-            padding: 2px 3px;
+            width: 44px;
+            padding: 2px 4px;
             border-radius: 4px;
             border: 1px solid rgba(255, 255, 255, 0.25);
             background: #27272a;
@@ -547,7 +520,7 @@
         }
 
         .pdf-min-btn {
-            background: rgba(255, 255, 255, 0.09);
+            background: rgba(255, 255, 255, 0.12);
             color: #f4f4f5;
             border: none;
             border-radius: 6px;
@@ -559,7 +532,6 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.15s;
         }
 
         .pdf-min-btn:active,
@@ -568,12 +540,12 @@
             color: #18181b;
         }
 
-        .pdf-zoom-badge {
+        #pdf-zoom-badge {
             position: absolute;
-            bottom: 18px;
+            bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(24, 24, 27, 0.85);
+            background: rgba(24, 24, 27, 0.88);
             color: #ffffff;
             font-size: 12px;
             font-weight: bold;
@@ -581,13 +553,35 @@
             border-radius: 20px;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.25s ease;
-            z-index: 50;
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: opacity 0.2s ease;
+            z-index: 10005;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        .pdf-zoom-badge.visible {
+        #pdf-zoom-badge.visible {
             opacity: 1;
+        }
+
+        #pdf-scroll-viewport {
+            flex: 1;
+            width: 100%;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
+            padding: 10px 6px 40px 6px;
+            position: relative;
+        }
+
+        #pdf-zoom-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-width: 100%;
+            width: max-content;
+            margin: 0 auto;
+            transform-origin: 0 0;
+            will-change: transform;
         }
 
         .pdf-loader-card {
@@ -599,7 +593,6 @@
             padding: 20px 16px;
             text-align: center;
             color: var(--gold-text);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
         }
 
         .pdf-progress-track {
@@ -618,38 +611,6 @@
             transition: width 0.2s ease;
         }
 
-        /* 2D প্যানিং ও পিঞ্চ-জুমের জন্য স্ক্রল কন্টেইনার */
-        .pdf-pages-viewport {
-            flex: 1;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            -webkit-overflow-scrolling: touch;
-            touch-action: pan-x pan-y;
-            padding: 10px 6px 40px 6px;
-            position: relative;
-        }
-
-        .pdf-zoom-stage {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            min-width: 100%;
-            width: max-content;
-            margin: 0 auto;
-            transform-origin: 0 0;
-            will-change: transform;
-        }
-
-        .pdf-iframe-viewer {
-            width: 100%;
-            height: 100%;
-            border: none;
-            background: #ffffff;
-            display: block;
-        }
-
         .pdf-page-canvas-box {
             background: #ffffff;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
@@ -657,7 +618,6 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 220px;
             flex-shrink: 0;
         }
 
@@ -675,6 +635,14 @@
             padding: 2px 6px;
             border-radius: 4px;
             pointer-events: none;
+        }
+
+        .pdf-iframe-viewer {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #ffffff;
+            display: block;
         }
 
         .book-chapter-heading {
@@ -750,11 +718,6 @@
             background: var(--player-black);
             border: none;
             cursor: pointer;
-            transition: transform 0.1s ease;
-        }
-
-        .minimal-seek-slider::-webkit-slider-thumb:active {
-            transform: scale(1.25);
         }
 
         .minimal-controls-row {
@@ -794,7 +757,6 @@
             cursor: pointer;
             padding: 6px;
             border-radius: 50%;
-            transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.2s;
         }
 
         .btn-minimal-icon:active {
@@ -819,7 +781,6 @@
             justify-content: center;
             cursor: pointer;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
-            transition: transform 0.12s ease, opacity 0.2s;
             padding: 0;
             flex-shrink: 0;
         }
@@ -841,7 +802,6 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            box-shadow: 0 2px 5px rgba(22, 68, 49, 0.15);
         }
 
         @keyframes spin {
@@ -887,7 +847,6 @@
             border-radius: 12px;
             padding: 14px 16px;
             margin-bottom: 12px;
-            box-shadow: 0 3px 10px rgba(22, 68, 49, 0.15);
         }
 
         .muhasaba-quote-text {
@@ -915,7 +874,6 @@
             border-radius: 10px;
             margin-bottom: 8px;
             cursor: pointer;
-            transition: all 0.2s ease;
             user-select: none;
         }
 
@@ -937,7 +895,6 @@
             font-size: 14px;
             font-weight: bold;
             flex-shrink: 0;
-            transition: background 0.2s;
         }
 
         .muhasaba-item.checked .muhasaba-checkbox {
@@ -977,18 +934,12 @@
             font-size: 14px;
         }
 
-        .form-input:focus {
-            border-color: var(--green-primary);
-            background: #ffffff;
-        }
-
         .prayer-section-header {
             background-color: var(--green-primary);
             color: var(--gold-text);
             padding: 8px 14px;
             font-size: 13px;
             font-weight: bold;
-            letter-spacing: 0.3px;
         }
 
         .prayer-row {
@@ -1019,7 +970,6 @@
             background: var(--green-soft);
             padding: 4px 9px;
             border-radius: 6px;
-            border: 1px solid rgba(22, 68, 49, 0.15);
             font-size: 13px;
             white-space: nowrap;
         }
@@ -1049,7 +999,6 @@
             cursor: pointer;
             padding: 6px 4px;
             border-radius: 8px;
-            transition: 0.2s;
             flex: 1;
         }
 
@@ -1112,7 +1061,6 @@
     <header>
         <div class="app-title">দ্বীনি মেহনত</div>
         <div class="header-actions">
-            <!-- আপডেট বাটন -->
             <button type="button" class="header-icon-btn refresh-btn" id="top-refresh-btn" title="আপডেট" onclick="manualRefresh()">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -1121,22 +1069,16 @@
                     <path d="M16 16h5v5"/>
                 </svg>
             </button>
-
-            <!-- টেলিগ্রাম লোগো বাটন -->
             <a href="#" id="header-telegram-btn" class="header-icon-btn" title="টেলিগ্রাম চ্যানেল" onclick="openSocialLink(event, 'telegram')" style="display: none;">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
                 </svg>
             </a>
-
-            <!-- হোয়াটসঅ্যাপ লোগো বাটন -->
             <a href="#" id="header-whatsapp-btn" class="header-icon-btn" title="হোয়াটসঅ্যাপ গ্রুপ" onclick="openSocialLink(event, 'whatsapp')" style="display: none;">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
                 </svg>
             </a>
-
-            <!-- ইউটিউব লোগো বাটন -->
             <a href="#" id="header-youtube-btn" class="header-icon-btn" title="ইউটিউব চ্যানেল" onclick="openSocialLink(event, 'youtube')" style="display: none;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
@@ -1146,20 +1088,15 @@
     </header>
 
     <main>
-        <!-- ১. বয়ান (অডিও) সেকশন + টপ নোটিশ স্লাইডার + পুরনো বয়ান ড্রপডাউন -->
         <section id="tab-audio" class="tab-section active">
             <div id="top-notice-banner" class="notice-slider-wrapper" style="display: none;">
                 <div id="notice-slides-track" class="notice-slides-track"></div>
                 <div id="notice-slider-dots" class="slider-dots"></div>
             </div>
-
             <div id="audio-list" class="status-box">বয়ান তালিকা লোড হচ্ছে...</div>
-            
-            <!-- পুরনো বয়ানের ড্রপডাউন কন্টেইনার -->
             <div id="old-audio-dropdown-wrapper"></div>
         </section>
 
-        <!-- ২. প্রবন্ধ ও কিতাব (PDF / TXT) সেকশন -->
         <section id="tab-articles" class="tab-section">
             <div class="font-control-bar">
                 <span style="font-size: 13px; color: var(--green-primary); font-weight: bold;">🔍 লেখার আকার: <b id="font-size-display">16px</b></span>
@@ -1172,7 +1109,6 @@
             <div id="article-list" class="status-box">ডাটা লোড হচ্ছে...</div>
         </section>
 
-        <!-- ৩. নামাজের সময়সূচি সেকশন -->
         <section id="tab-prayer" class="tab-section">
             <div class="item-card" style="border-top: 3px solid var(--gold-main);">
                 <div class="item-title" style="font-size: 16px; margin-bottom: 6px;">🕌 জেলাভিত্তিক নামাজের সময়সূচি</div>
@@ -1182,17 +1118,14 @@
                 <select id="district-select" class="form-input" onchange="onDistrictChange()" style="font-weight: bold; color: var(--green-primary);"></select>
                 <div id="prayer-date-info" style="font-size: 12px; color: var(--text-muted); margin-top: 8px;"></div>
             </div>
-
             <div id="prayer-times-container" class="item-card" style="padding: 0; overflow: hidden; margin-bottom: 14px;">
                 <div class="status-box">ফরজ ওয়াক্তের সময় লোড হচ্ছে...</div>
             </div>
-
             <div id="nafl-times-container" class="item-card" style="padding: 0; overflow: hidden;">
                 <div class="status-box">নফল নামাজের সময় লোড হচ্ছে...</div>
             </div>
         </section>
 
-        <!-- ৪. মুহাসাবা সেকশন -->
         <section id="tab-muhasaba" class="tab-section">
             <div class="muhasaba-quote-card">
                 <div class="muhasaba-quote-text">
@@ -1200,20 +1133,16 @@
                 </div>
                 <div class="muhasaba-quote-ref">— হযরত উমর ইবনুল খাত্তাব (রা.) [তিরমিযী: ২৪৫৯]</div>
             </div>
-
             <div class="item-card" style="border-top: 3px solid var(--gold-main);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                     <div class="item-title" style="font-size: 17px; width: auto;">📋 দৈনন্দিন মুহাসাবা</div>
                     <span id="muhasaba-today-date" style="font-size: 12px; color: var(--text-muted); font-weight: bold;"></span>
                 </div>
-
                 <div id="muhasaba-status-banner" style="background: var(--green-soft); border: 1px solid var(--green-primary); border-radius: 8px; padding: 8px 12px; margin: 10px 0 12px 0; text-align: center; font-size: 13.5px; font-weight: bold; color: var(--green-primary);">
                     আজকে আমল বাকি আছে: ৭টি
                 </div>
-
                 <div id="muhasaba-checklist"></div>
             </div>
-
             <div class="item-card" style="padding: 0; overflow: hidden; border-left: 4px solid var(--gold-main);">
                 <details id="monthly-muhasaba-details">
                     <summary style="padding: 14px 16px; list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
@@ -1228,76 +1157,71 @@
             </div>
         </section>
 
-        <!-- ৫. উমরি কাজা সেকশন -->
         <section id="tab-qaza" class="tab-section">
             <div class="item-card" style="border-top: 3px solid var(--gold-main); margin-bottom: 14px;">
                 <div class="item-title" style="font-size: 16px; margin-bottom: 4px;">⚙️ ওয়াক্ত অনুযায়ী কাজা নির্ধারণ</div>
                 <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
                     যে ওয়াক্ত যত দিন কাজা হয়েছে লিখে সংরক্ষণ করুন।
                 </p>
-                
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;">
-                    <div>
-                        <label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">ফজর:</label>
-                        <input type="number" id="input_fajr" placeholder="০" min="0" class="form-input">
-                    </div>
-                    <div>
-                        <label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">যোহর:</label>
-                        <input type="number" id="input_dhuhr" placeholder="০" min="0" class="form-input">
-                    </div>
-                    <div>
-                        <label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">আসর:</label>
-                        <input type="number" id="input_asr" placeholder="০" min="0" class="form-input">
-                    </div>
-                    <div>
-                        <label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">মাগরিব:</label>
-                        <input type="number" id="input_maghrib" placeholder="০" min="0" class="form-input">
-                    </div>
-                    <div>
-                        <label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">এশা:</label>
-                        <input type="number" id="input_isha" placeholder="০" min="0" class="form-input">
-                    </div>
-                    <div>
-                        <label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">বিতর:</label>
-                        <input type="number" id="input_witr" placeholder="০" min="0" class="form-input">
-                    </div>
+                    <div><label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">ফজর:</label><input type="number" id="input_fajr" placeholder="০" min="0" class="form-input"></div>
+                    <div><label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">যোহর:</label><input type="number" id="input_dhuhr" placeholder="০" min="0" class="form-input"></div>
+                    <div><label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">আসর:</label><input type="number" id="input_asr" placeholder="০" min="0" class="form-input"></div>
+                    <div><label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">মাগরিব:</label><input type="number" id="input_maghrib" placeholder="০" min="0" class="form-input"></div>
+                    <div><label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">এশা:</label><input type="number" id="input_isha" placeholder="০" min="0" class="form-input"></div>
+                    <div><label style="font-size: 12px; color: var(--green-primary); font-weight: bold;">বিতর:</label><input type="number" id="input_witr" placeholder="০" min="0" class="form-input"></div>
                 </div>
-
                 <button type="button" class="btn-gold" onclick="saveCustomQaza()" style="width: 100%; justify-content: center; padding: 10px;">
                     💾 নতুন হিসাব সংরক্ষণ করুন
                 </button>
             </div>
-
             <div id="qaza-summary" class="item-card" style="text-align: center; background-color: var(--green-soft); border-color: var(--green-primary); padding: 10px; margin-bottom: 12px;">
                 <span style="font-size: 13px; color: var(--text-dark); font-weight: bold;">সর্বমোট অবশিষ্ট কাজা: </span>
                 <span id="total-qaza-count" style="font-size: 20px; font-weight: bold; color: var(--green-primary);">০</span>
                 <span style="font-size: 13px; color: var(--text-dark); font-weight: bold;"> ওয়াক্ত</span>
             </div>
-
             <div id="qaza-grid" style="display: flex; flex-direction: column; gap: 10px;"></div>
         </section>
     </main>
 
+    <!-- ডেডিকেটেড ফুল-স্ক্রিন PDF রিডার ওভারলে -->
+    <div id="pdf-fullscreen-overlay">
+        <div class="pdf-minimal-bar">
+            <div class="pdf-page-pill">
+                <input type="number" id="active-pdf-page-input" class="pdf-page-input" value="1" min="1" onchange="jumpToActivePdfPage(this.value)">
+                <span>/ <b id="active-pdf-total-pages">...</b></span>
+            </div>
+            <div class="pdf-min-actions">
+                <button type="button" class="pdf-min-btn" title="জুম আউট" onclick="stepActivePdfZoom(-0.25)">➖</button>
+                <button type="button" class="pdf-min-btn" title="স্ক্রিন ফিট" onclick="fitActivePdfToScreen()">Fit</button>
+                <button type="button" class="pdf-min-btn" title="জুম ইন" onclick="stepActivePdfZoom(0.25)">➕</button>
+                <button type="button" class="pdf-min-btn rotate-mode-btn" title="আড়াআড়ি" onclick="toggleLandscapeReading(event, this)">⟳</button>
+                <button type="button" class="pdf-min-btn" title="মুছুন" onclick="deleteActiveOfflinePdf()">🗑️</button>
+                <button type="button" class="pdf-min-btn" title="বন্ধ করুন" onclick="closePdfOverlay()" style="background: rgba(220,38,38,0.85); color: #fff;">✕</button>
+            </div>
+        </div>
+        <div id="pdf-zoom-badge">১০০%</div>
+        <div id="pdf-status-box"></div>
+        <div id="pdf-scroll-viewport">
+            <div id="pdf-zoom-stage"></div>
+        </div>
+    </div>
+
     <nav>
         <button type="button" class="nav-item active" data-tab="audio" onclick="switchTab('audio', this)">
-            <span class="nav-icon">🎧</span>
-            <span>বয়ান</span>
+            <span class="nav-icon">🎧</span><span>বয়ান</span>
         </button>
         <button type="button" class="nav-item" data-tab="articles" onclick="switchTab('articles', this)">
-            <span class="nav-icon">📖</span>
-            <span>প্রবন্ধ</span>
+            <span class="nav-icon">📖</span><span>প্রবন্ধ</span>
         </button>
         <button type="button" class="nav-item" data-tab="prayer" onclick="switchTab('prayer', this)">
-            <span class="nav-icon">🕌</span>
-            <span>নামাজ</span>
+            <span class="nav-icon">🕌</span><span>নামাজ</span>
         </button>
         <button type="button" class="nav-item" data-tab="muhasaba" onclick="switchTab('muhasaba', this)">
-            <span class="nav-icon">📊</span>
-            <span>মুহাসাবা</span>
+            <span class="nav-icon">📊</span><span>মুহাসাবা</span>
         </button>
         <button type="button" class="nav-item" data-tab="qaza" onclick="switchTab('qaza', this)">
-            <span class="nav-icon">📿</span>
-            <span>উমরি কাজা</span>
+            <span class="nav-icon">📿</span><span>উমরি কাজা</span>
         </button>
     </nav>
 
@@ -1306,8 +1230,8 @@
         const GH_REPO = "my-audio-app";
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
-        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v3";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v16";
+        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v4";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v17";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1316,12 +1240,14 @@
 
         let activeSocialLinks = { telegram: "", whatsapp: "", youtube: "" };
         const activeBlobUrls = {};
-        const loadedPdfDocs = {};
+        const streamingCacheUrls = {};
         let sliderInterval = null;
         let currentSlideIdx = 0;
         let totalSlidesCount = 0;
 
-        // মিনিমালিস্ট SVG আইকনসমূহ
+        // অ্যাক্টিভ PDF স্টেট
+        let activePdfState = null;
+
         const SVG_PLAY = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 2px;"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
         const SVG_PAUSE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
         const SVG_SEEK_BACK = `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>`;
@@ -1374,32 +1300,18 @@
                 whatsapp: (links.whatsapp || "").trim(),
                 youtube: (links.youtube || "").trim()
             };
-
             const tgBtn = document.getElementById('header-telegram-btn');
             const waBtn = document.getElementById('header-whatsapp-btn');
             const ytBtn = document.getElementById('header-youtube-btn');
-
-            if (tgBtn) {
-                tgBtn.style.display = activeSocialLinks.telegram ? 'inline-flex' : 'none';
-                tgBtn.href = activeSocialLinks.telegram || '#';
-            }
-            if (waBtn) {
-                waBtn.style.display = activeSocialLinks.whatsapp ? 'inline-flex' : 'none';
-                waBtn.href = activeSocialLinks.whatsapp || '#';
-            }
-            if (ytBtn) {
-                ytBtn.style.display = activeSocialLinks.youtube ? 'inline-flex' : 'none';
-                ytBtn.href = activeSocialLinks.youtube || '#';
-            }
+            if (tgBtn) { tgBtn.style.display = activeSocialLinks.telegram ? 'inline-flex' : 'none'; tgBtn.href = activeSocialLinks.telegram || '#'; }
+            if (waBtn) { waBtn.style.display = activeSocialLinks.whatsapp ? 'inline-flex' : 'none'; waBtn.href = activeSocialLinks.whatsapp || '#'; }
+            if (ytBtn) { ytBtn.style.display = activeSocialLinks.youtube ? 'inline-flex' : 'none'; ytBtn.href = activeSocialLinks.youtube || '#'; }
         }
 
         function openSocialLink(event, platform) {
             event.preventDefault();
             const url = activeSocialLinks[platform];
-            if (!url) {
-                alert("এই লিংকটি এখনো যুক্ত করা হয়নি।");
-                return;
-            }
+            if (!url) return alert("এই লিংকটি এখনো যুক্ত করা হয়নি।");
             window.open(url, '_blank', 'noopener,noreferrer');
         }
 
@@ -1412,9 +1324,7 @@
         }
 
         function changeArticleFontSize(delta) {
-            currentArticleFontSize += delta;
-            if (currentArticleFontSize < 12) currentArticleFontSize = 12;
-            if (currentArticleFontSize > 28) currentArticleFontSize = 28;
+            currentArticleFontSize = Math.min(28, Math.max(12, currentArticleFontSize + delta));
             localStorage.setItem('user_article_font_size', currentArticleFontSize);
             updateArticleFontSizeUI();
         }
@@ -1427,6 +1337,7 @@
 
         function switchTab(tabName, btnElement) {
             exitFullscreenReading();
+            closePdfOverlay();
 
             currentActiveTab = tabName;
             sessionStorage.setItem('active_app_tab', tabName);
@@ -1437,39 +1348,27 @@
             const targetSection = document.getElementById('tab-' + tabName);
             if (targetSection) targetSection.classList.add('active');
             
-            if (btnElement) {
-                btnElement.classList.add('active');
-            } else {
+            if (btnElement) btnElement.classList.add('active');
+            else {
                 const savedBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
                 if (savedBtn) savedBtn.classList.add('active');
             }
 
-            if (tabName === 'audio' && !isAudioLoaded) {
-                fetchAudiosFromArchive();
-            }
-            if (tabName === 'prayer') {
-                loadPrayerTimes();
-            }
-            if (tabName === 'muhasaba') {
-                renderMuhasabaUI();
-            }
+            if (tabName === 'audio' && !isAudioLoaded) fetchAudiosFromArchive();
+            if (tabName === 'prayer') loadPrayerTimes();
+            if (tabName === 'muhasaba') renderMuhasabaUI();
         }
 
         function fetchWithTimeout(resource, timeout = 4500) {
             return Promise.race([
                 fetch(resource, { cache: 'no-store' }),
-                new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('Request Timeout')), timeout)
-                )
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Request Timeout')), timeout))
             ]);
         }
 
         function getSavedAudioList() {
-            try {
-                return JSON.parse(localStorage.getItem('user_offline_audio_list_v3')) || [];
-            } catch (e) {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem('user_offline_audio_list_v3')) || []; }
+            catch (e) { return []; }
         }
 
         function saveAudioMetadata(fileObj) {
@@ -1487,13 +1386,10 @@
             if (!seconds || isNaN(seconds) || !isFinite(seconds)) return "০:০০";
             const mins = Math.floor(seconds / 60);
             const secs = Math.floor(seconds % 60);
-            const formatted = `${mins}:${secs < 10 ? '0' + secs : secs}`;
-            return toBnDigits(formatted);
+            return toBnDigits(`${mins}:${secs < 10 ? '0' + secs : secs}`);
         }
 
-        const streamingBlobCache = {};
-
-        // দ্রুত ও ব্লক-মুক্ত অডিও প্লেব্যাক (১-২ সেকেন্ডেই প্লে হবে)
+        // অডিও ফিক্স: সরাসরি প্লে -> ব্যর্থ হলে Capacitor নেটিভ CACHE ডাউনলোড (.ogg নামে যাতে Android প্লে করে)
         async function togglePlayAudio(uid) {
             const audio = document.getElementById(`audio-el-${uid}`);
             const btn = document.getElementById(`play-btn-${uid}`);
@@ -1515,94 +1411,66 @@
             }
 
             if (btn) btn.innerHTML = SVG_SPINNER;
-            const rawUrl = audio.getAttribute('src') || '';
+            const rawUrl = audio.dataset.origUrl || audio.getAttribute('src') || '';
 
-            try {
-                if (audio.readyState === 0) {
-                    audio.load();
-                }
-                await audio.play();
-                if (btn) btn.innerHTML = SVG_PAUSE;
-                return;
-            } catch (firstErr) {
-                console.warn("First play attempt failed, retrying native load:", firstErr);
-            }
-
-            // GitHub 302 Redirect দেরিতে রেসপন্স করলে নেটিভ রিলোড
-            try {
-                await new Promise((resolve, reject) => {
-                    const onCanPlay = () => {
-                        cleanup();
-                        resolve();
-                    };
-                    const onErr = (e) => {
-                        cleanup();
-                        reject(e);
-                    };
-                    const cleanup = () => {
-                        audio.removeEventListener('canplay', onCanPlay);
-                        audio.removeEventListener('error', onErr);
-                    };
-                    audio.addEventListener('canplay', onCanPlay, { once: true });
-                    audio.addEventListener('error', onErr, { once: true });
-                    audio.src = rawUrl;
-                    audio.load();
-                    setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 5000);
-                });
-
-                await audio.play();
-                if (btn) btn.innerHTML = SVG_PAUSE;
-                return;
-            } catch (retryErr) {
-                console.warn("Native retry failed, trying raw blob fallback:", retryErr);
-            }
-
-            if (!navigator.onLine) {
-                if (btn) btn.innerHTML = SVG_PLAY;
-                alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড বাটনে চেপে সেভ করে নিন।");
-                return;
-            }
-
-            try {
-                if (streamingBlobCache[rawUrl]) {
-                    audio.src = streamingBlobCache[rawUrl];
+            // ১. আগে থেকেই ক্যাশ করা লোকাল ফাইল থাকলে সরাসরি প্লে
+            if (streamingCacheUrls[rawUrl]) {
+                try {
+                    if (audio.src !== streamingCacheUrls[rawUrl]) {
+                        audio.src = streamingCacheUrls[rawUrl];
+                    }
                     await audio.play();
                     if (btn) btn.innerHTML = SVG_PAUSE;
                     return;
-                }
+                } catch (e) {}
+            }
 
-                const fetchTargets = [
-                    rawUrl,
-                    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rawUrl)}`,
-                    `https://corsproxy.io/?url=${encodeURIComponent(rawUrl)}`
-                ];
-
-                let rawBlob = null;
-                for (const target of fetchTargets) {
-                    if (!target || target.startsWith('blob:')) continue;
-                    try {
-                        const res = await fetch(target);
-                        if (res.ok) {
-                            const b = await res.blob();
-                            if (b && b.size > 1000) {
-                                rawBlob = b;
-                                break;
-                            }
-                        }
-                    } catch (e) {}
-                }
-
-                if (!rawBlob) throw new Error("Stream fetch failed");
-
-                const blobUrl = URL.createObjectURL(rawBlob);
-                streamingBlobCache[rawUrl] = blobUrl;
-                audio.src = blobUrl;
-                audio.load();
+            // ২. সরাসরি প্লে করার চেষ্টা (লোকাল সেভ করা ফাইল বা MP3 বা ব্রাউজার)
+            try {
                 await audio.play();
                 if (btn) btn.innerHTML = SVG_PAUSE;
-            } catch (finalErr) {
-                if (btn) btn.innerHTML = SVG_PLAY;
-                alert("অডিওটি লোড হতে সময় নিচ্ছে। অনুগ্রহ করে ইন্টারনেট সংযোগ চেক করুন অথবা ডাউনলোড বাটনে চেপে সেভ করে শুনুন।");
+                return;
+            } catch (directErr) {
+                console.warn("Direct play failed:", directErr);
+            }
+
+            // ৩. Capacitor APK-তে নেটিভ CACHE ডাউনলোড (.ogg এক্সটেনশন দিয়ে যাতে Android WebView চেনে)
+            const isCapacitorNative = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
+            if (isCapacitorNative && navigator.onLine && rawUrl.startsWith('http')) {
+                try {
+                    const { Filesystem } = window.Capacitor.Plugins;
+                    const ext = rawUrl.toLowerCase().endsWith('.mp3') ? 'mp3' : 'ogg';
+                    const cacheFileName = `stream_cache_${uid}.${ext}`;
+
+                    const dlRes = await Filesystem.downloadFile({
+                        url: rawUrl,
+                        path: cacheFileName,
+                        directory: 'CACHE'
+                    });
+
+                    if (dlRes && dlRes.path) {
+                        const uriRes = await Filesystem.getUri({
+                            path: cacheFileName,
+                            directory: 'CACHE'
+                        });
+                        const playableSrc = window.Capacitor.convertFileSrc(uriRes.uri || dlRes.path);
+                        streamingCacheUrls[rawUrl] = playableSrc;
+                        audio.src = playableSrc;
+                        audio.load();
+                        await audio.play();
+                        if (btn) btn.innerHTML = SVG_PAUSE;
+                        return;
+                    }
+                } catch (capErr) {
+                    console.warn("Capacitor cache stream failed:", capErr);
+                }
+            }
+
+            if (btn) btn.innerHTML = SVG_PLAY;
+            if (!navigator.onLine) {
+                alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড করে শুনুন।");
+            } else {
+                alert("অডিওটি প্লে করা যাচ্ছে না। ডানপাশের ডাউনলোড বাটনে চেপে সেভ করে চেষ্টা করুন।");
             }
         }
 
@@ -1622,15 +1490,10 @@
             const slider = document.getElementById(`seek-${uid}`);
             const timeEl = document.getElementById(`time-label-${uid}`);
             if (!audio || !audio.duration) return;
-
             const newTime = (parseFloat(val) / 100) * audio.duration;
             audio.currentTime = newTime;
-            if (timeEl) {
-                timeEl.innerText = `${formatAudioTime(newTime)}/${formatAudioTime(audio.duration)}`;
-            }
-            if (slider) {
-                slider.style.background = `linear-gradient(to right, #18181b ${val}%, #e4e4e7 ${val}%)`;
-            }
+            if (timeEl) timeEl.innerText = `${formatAudioTime(newTime)}/${formatAudioTime(audio.duration)}`;
+            if (slider) slider.style.background = `linear-gradient(to right, #18181b ${val}%, #e4e4e7 ${val}%)`;
         }
 
         function onAudioTimeUpdate(uid) {
@@ -1638,16 +1501,9 @@
             const slider = document.getElementById(`seek-${uid}`);
             const timeEl = document.getElementById(`time-label-${uid}`);
             if (!audio) return;
-
             const current = audio.currentTime || 0;
             const duration = audio.duration || 0;
-
-            if (timeEl) {
-                timeEl.innerText = duration > 0 
-                    ? `${formatAudioTime(current)}/${formatAudioTime(duration)}`
-                    : `${formatAudioTime(current)}`;
-            }
-
+            if (timeEl) timeEl.innerText = duration > 0 ? `${formatAudioTime(current)}/${formatAudioTime(duration)}` : `${formatAudioTime(current)}`;
             if (slider && duration > 0) {
                 const percent = Math.min(100, (current / duration) * 100);
                 slider.value = percent;
@@ -1667,10 +1523,7 @@
 
         // নোটিশ স্লাইডশো
         function startNoticeAutoSlide() {
-            if (sliderInterval) {
-                clearInterval(sliderInterval);
-                sliderInterval = null;
-            }
+            if (sliderInterval) { clearInterval(sliderInterval); sliderInterval = null; }
             if (totalSlidesCount > 1) {
                 sliderInterval = setInterval(() => {
                     currentSlideIdx = (currentSlideIdx + 1) % totalSlidesCount;
@@ -1683,33 +1536,19 @@
             const wrapper = document.getElementById('top-notice-banner');
             if (!wrapper || wrapper.dataset.swipeBound === '1') return;
             wrapper.dataset.swipeBound = '1';
-
-            let startX = 0;
-            let startY = 0;
-            let isSwiping = false;
-
+            let startX = 0, startY = 0, isSwiping = false;
             wrapper.addEventListener('touchstart', (e) => {
-                if (!e.touches || e.touches.length === 0) return;
-                startX = e.touches[0].clientX;
-                startY = e.touches[0].clientY;
-                isSwiping = true;
+                if (!e.touches || !e.touches.length) return;
+                startX = e.touches[0].clientX; startY = e.touches[0].clientY; isSwiping = true;
                 if (sliderInterval) clearInterval(sliderInterval);
             }, { passive: true });
-
             wrapper.addEventListener('touchend', (e) => {
-                if (!isSwiping || !e.changedTouches || e.changedTouches.length === 0) return;
+                if (!isSwiping || !e.changedTouches || !e.changedTouches.length) return;
                 isSwiping = false;
-                const endX = e.changedTouches[0].clientX;
-                const endY = e.changedTouches[0].clientY;
-                const diffX = startX - endX;
-                const diffY = startY - endY;
-
+                const diffX = startX - e.changedTouches[0].clientX;
+                const diffY = startY - e.changedTouches[0].clientY;
                 if (Math.abs(diffX) > 30 && Math.abs(diffX) > Math.abs(diffY) && totalSlidesCount > 1) {
-                    if (diffX > 0) {
-                        currentSlideIdx = (currentSlideIdx + 1) % totalSlidesCount;
-                    } else {
-                        currentSlideIdx = (currentSlideIdx - 1 + totalSlidesCount) % totalSlidesCount;
-                    }
+                    currentSlideIdx = diffX > 0 ? (currentSlideIdx + 1) % totalSlidesCount : (currentSlideIdx - 1 + totalSlidesCount) % totalSlidesCount;
                     updateSliderPosition();
                 }
                 startNoticeAutoSlide();
@@ -1721,83 +1560,34 @@
             const track = document.getElementById('notice-slides-track');
             const dotsContainer = document.getElementById('notice-slider-dots');
             if (!wrapper || !track || !dotsContainer) return;
-
-            if (sliderInterval) {
-                clearInterval(sliderInterval);
-                sliderInterval = null;
-            }
-
-            if (!notices || notices.length === 0) {
-                wrapper.style.display = 'none';
-                totalSlidesCount = 0;
-                return;
-            }
-
+            if (sliderInterval) { clearInterval(sliderInterval); sliderInterval = null; }
+            if (!notices || notices.length === 0) { wrapper.style.display = 'none'; totalSlidesCount = 0; return; }
             wrapper.style.display = 'block';
             currentSlideIdx = 0;
             totalSlidesCount = notices.length;
-
-            track.innerHTML = notices.map((item, idx) => {
-                if (item.image) {
-                    const imgUrl = item.image.startsWith('http') ? item.image : `${REMOTE_BASE_URL}${item.image}`;
-                    return `
-                        <div class="notice-slide" onclick="showBannerDetail(${idx})">
-                            <img src="${imgUrl}" alt="${item.title || 'নোটিশ ব্যানার'}" class="notice-slide-img">
-                        </div>
-                    `;
-                } else {
-                    return `
-                        <div class="notice-slide" onclick="showBannerDetail(${idx})">
-                            <div class="notice-slide-text-card">
-                                <span class="notice-slide-badge">📌 ${item.priority || 'জরুরি নোটিশ'} (${toBnDigits(idx + 1)}/${toBnDigits(notices.length)})</span>
-                                <div class="notice-slide-title">${item.title || ''}</div>
-                                ${item.content ? `<div class="notice-slide-desc">${item.content}</div>` : ''}
-                            </div>
-                        </div>
-                    `;
-                }
-            }).join('');
-
+            track.innerHTML = notices.map((item, idx) => item.image
+                ? `<div class="notice-slide" onclick="showBannerDetail(${idx})"><img src="${item.image.startsWith('http') ? item.image : REMOTE_BASE_URL + item.image}" alt="${item.title || 'নোটিশ'}" class="notice-slide-img"></div>`
+                : `<div class="notice-slide" onclick="showBannerDetail(${idx})"><div class="notice-slide-text-card"><span class="notice-slide-badge">📌 ${item.priority || 'জরুরি নোটিশ'} (${toBnDigits(idx + 1)}/${toBnDigits(notices.length)})</span><div class="notice-slide-title">${item.title || ''}</div>${item.content ? `<div class="notice-slide-desc">${item.content}</div>` : ''}</div></div>`
+            ).join('');
             updateSliderPosition();
-
             if (notices.length > 1) {
                 dotsContainer.style.display = 'flex';
-                dotsContainer.innerHTML = notices.map((_, i) => 
-                    `<span class="slider-dot ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); goToNoticeSlide(${i});"></span>`
-                ).join('');
+                dotsContainer.innerHTML = notices.map((_, i) => `<span class="slider-dot ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); goToNoticeSlide(${i});"></span>`).join('');
                 startNoticeAutoSlide();
-            } else {
-                dotsContainer.style.display = 'none';
-            }
-
+            } else { dotsContainer.style.display = 'none'; }
             initNoticeSwipeGesture();
             window._activeBannerNotices = notices;
         }
 
-        function goToNoticeSlide(idx) {
-            currentSlideIdx = idx;
-            updateSliderPosition();
-            startNoticeAutoSlide();
-        }
-
+        function goToNoticeSlide(idx) { currentSlideIdx = idx; updateSliderPosition(); startNoticeAutoSlide(); }
         function updateSliderPosition() {
             const track = document.getElementById('notice-slides-track');
-            const dots = document.querySelectorAll('#notice-slider-dots .slider-dot');
-            if (track) {
-                track.style.transform = `translateX(-${currentSlideIdx * 100}%)`;
-            }
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('active', i === currentSlideIdx);
-            });
+            if (track) track.style.transform = `translateX(-${currentSlideIdx * 100}%)`;
+            document.querySelectorAll('#notice-slider-dots .slider-dot').forEach((dot, i) => dot.classList.toggle('active', i === currentSlideIdx));
         }
-
         function showBannerDetail(idx) {
-            const list = window._activeBannerNotices || [];
-            const item = list[idx];
-            if (!item) return;
-            if (item.title || item.content) {
-                alert(`📌 ${item.title || 'নোটিশ'}\n\n${item.content || ''}`);
-            }
+            const item = (window._activeBannerNotices || [])[idx];
+            if (item && (item.title || item.content)) alert(`📌 ${item.title || 'নোটিশ'}\n\n${item.content || ''}`);
         }
 
         // ১. অনলাইন ও অফলাইন অডিও লোড
@@ -1807,8 +1597,7 @@
             if (!container) return;
 
             const savedList = getSavedAudioList();
-            let cachedAllFiles = [];
-            let cachedOldFiles = [];
+            let cachedAllFiles = [], cachedOldFiles = [];
             try {
                 cachedAllFiles = JSON.parse(localStorage.getItem('user_cached_archive_files')) || [];
                 cachedOldFiles = JSON.parse(localStorage.getItem('user_cached_old_archive_files')) || [];
@@ -1818,10 +1607,7 @@
                 const offlineMain = cachedAllFiles.length > 0 ? cachedAllFiles : [...savedList].reverse();
                 if (offlineMain.length === 0 && cachedOldFiles.length === 0) {
                     container.className = 'status-box';
-                    container.innerHTML = `
-                        📡 আপনি অফলাইনে আছেন।<br>
-                        অ্যাপের ভেতরে কোনো অডিও এখনো সেভ করা হয়নি। ইন্টারনেট চালু করে অডিও সেভ করে রাখুন।
-                    `;
+                    container.innerHTML = `📡 আপনি অফলাইনে আছেন।<br>অ্যাপের ভেতরে কোনো অডিও এখনো সেভ করা হয়নি।`;
                     if (oldDropdownWrapper) oldDropdownWrapper.innerHTML = '';
                     return;
                 }
@@ -1830,100 +1616,70 @@
                 return;
             }
 
-            if (cachedAllFiles.length > 0 || cachedOldFiles.length > 0) {
-                await renderAudioCards(cachedAllFiles, false, cachedOldFiles);
-            } else if (savedList.length > 0) {
-                await renderAudioCards([...savedList].reverse(), false, []);
-            } else {
-                container.className = 'status-box';
-                container.innerHTML = 'বয়ান লোড হচ্ছে...';
-            }
+            if (cachedAllFiles.length > 0 || cachedOldFiles.length > 0) await renderAudioCards(cachedAllFiles, false, cachedOldFiles);
+            else if (savedList.length > 0) await renderAudioCards([...savedList].reverse(), false, []);
+            else { container.className = 'status-box'; container.innerHTML = 'বয়ান লোড হচ্ছে...'; }
 
             let data = null;
-            const urlsToTry = [`${REMOTE_BASE_URL}${DATA_URL}?t=${Date.now()}`, `${DATA_URL}?t=${Date.now()}`];
-            for (const targetUrl of urlsToTry) {
+            for (const targetUrl of [`${REMOTE_BASE_URL}${DATA_URL}?t=${Date.now()}`, `${DATA_URL}?t=${Date.now()}`]) {
                 try {
                     const response = await fetchWithTimeout(targetUrl, 4500);
-                    if (response.ok) {
-                        data = await response.json();
-                        break;
-                    }
+                    if (response.ok) { data = await response.json(); break; }
                 } catch (err) {}
             }
 
             if (!data || (!data.audios && !data.old_audios)) {
                 if (cachedAllFiles.length === 0 && cachedOldFiles.length === 0 && savedList.length === 0) {
                     container.className = 'status-box';
-                    container.innerHTML = `
-                        বয়ান লোড করতে সমস্যা হয়েছে।<br>
-                        <button type="button" class="btn-gold" style="margin-top: 15px;" onclick="fetchAudiosFromArchive()">🔄 আবার চেষ্টা করুন</button>
-                    `;
+                    container.innerHTML = `বয়ান লোড করতে সমস্যা হয়েছে।<br><button type="button" class="btn-gold" style="margin-top: 15px;" onclick="fetchAudiosFromArchive()">🔄 আবার চেষ্টা করুন</button>`;
                 }
                 return;
             }
 
-            if (data.social_links) {
-                applySocialLinks(data.social_links);
-            }
+            if (data.social_links) applySocialLinks(data.social_links);
 
-            const audioFiles = (data.audios || []).map(item => ({
-                name: item.title,
-                fileName: item.fileName,
-                url: item.url
-            }));
-
-            const oldAudioFiles = (data.old_audios || []).map(item => ({
-                name: item.title,
-                fileName: item.fileName,
-                url: item.url
-            }));
+            const audioFiles = (data.audios || []).map(item => ({ name: item.title, fileName: item.fileName, url: item.url }));
+            const oldAudioFiles = (data.old_audios || []).map(item => ({ name: item.title, fileName: item.fileName, url: item.url }));
 
             localStorage.setItem('user_cached_archive_files', JSON.stringify(audioFiles));
             localStorage.setItem('user_cached_old_archive_files', JSON.stringify(oldAudioFiles));
 
-            if (audioFiles.length > 0 || oldAudioFiles.length > 0) {
-                await renderAudioCards(audioFiles, false, oldAudioFiles);
-            } else if (savedList.length === 0) {
-                container.className = 'status-box';
-                container.innerHTML = 'কোনো অডিও ফাইল পাওয়া যায়নি।';
-            }
+            if (audioFiles.length > 0 || oldAudioFiles.length > 0) await renderAudioCards(audioFiles, false, oldAudioFiles);
+            else if (savedList.length === 0) { container.className = 'status-box'; container.innerHTML = 'কোনো অডিও ফাইল পাওয়া যায়নি।'; }
 
             isAudioLoaded = true;
         }
 
         async function buildSingleAudioCardHtml(file, uid, savedList, cache) {
-            const displayTitle = file.name.replace(/\.(opus|mp3|m4a)$/i, '');
+            const displayTitle = file.name.replace(/\.(opus|mp3|m4a|ogg)$/i, '');
             const savedItem = savedList.find(item => item.name === file.name);
             const fileUrl = file.url || (savedItem && savedItem.url) || '';
             const isSaved = Boolean(savedItem);
 
             let audioSrc = fileUrl;
-            let preloadMode = "metadata";
+            let preloadMode = "none";
 
             if (isSaved) {
                 if (activeBlobUrls[file.name]) {
                     audioSrc = activeBlobUrls[file.name];
+                    preloadMode = "metadata";
                 } else if (savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     try {
                         const { Filesystem } = window.Capacitor.Plugins;
-                        const uriRes = await Filesystem.getUri({
-                            path: savedItem.safeName,
-                            directory: 'DATA'
-                        });
+                        const uriRes = await Filesystem.getUri({ path: savedItem.safeName, directory: 'DATA' });
                         if (uriRes && uriRes.uri && window.Capacitor.convertFileSrc) {
                             audioSrc = window.Capacitor.convertFileSrc(uriRes.uri);
                             activeBlobUrls[file.name] = audioSrc;
+                            preloadMode = "metadata";
                         }
-                    } catch (readErr) {
-                        console.warn("Get URI error:", readErr);
-                    }
+                    } catch (readErr) {}
                 } else if (cache && fileUrl) {
                     try {
                         const cachedResponse = await cache.match(fileUrl);
                         if (cachedResponse) {
-                            const blob = await cachedResponse.blob();
-                            audioSrc = URL.createObjectURL(blob);
+                            audioSrc = URL.createObjectURL(await cachedResponse.blob());
                             activeBlobUrls[file.name] = audioSrc;
+                            preloadMode = "metadata";
                         }
                     } catch (e) {}
                 }
@@ -1938,40 +1694,22 @@
             return `
                 <div class="item-card">
                     <div class="item-title">🎙️ ${displayTitle}</div>
-                    
                     <div class="minimal-player">
-                        <audio id="audio-el-${uid}" preload="${preloadMode}" src="${audioSrc}"
+                        <audio id="audio-el-${uid}" preload="${preloadMode}" src="${audioSrc}" data-orig-url="${fileUrl}"
                             ontimeupdate="onAudioTimeUpdate('${uid}')"
                             onloadedmetadata="onAudioTimeUpdate('${uid}')"
                             onended="onAudioEnded('${uid}')"></audio>
-
                         <input type="range" id="seek-${uid}" class="minimal-seek-slider" value="0" min="0" max="100" step="0.1"
                             oninput="onSeekInput('${uid}', this.value)">
-
                         <div class="minimal-controls-row">
                             <div class="minimal-left-slot" id="time-label-${uid}">০:০০</div>
-
-                            <button type="button" class="btn-minimal-icon" title="১০ সেকেন্ড পেছনে" onclick="seekAudioStep('${uid}', -10)">
-                                ${SVG_SEEK_BACK}
-                            </button>
-
-                            <button type="button" class="btn-minimal-play" id="play-btn-${uid}" title="প্লে / পজ" onclick="togglePlayAudio('${uid}')">
-                                ${SVG_PLAY}
-                            </button>
-
-                            <button type="button" class="btn-minimal-icon" title="১০ সেকেন্ড সামনে" onclick="seekAudioStep('${uid}', 10)">
-                                ${SVG_SEEK_FWD}
-                            </button>
-
-                            <div class="minimal-right-slot">
-                                ${rightSlotControls}
-                            </div>
+                            <button type="button" class="btn-minimal-icon" title="১০ সেকেন্ড পেছনে" onclick="seekAudioStep('${uid}', -10)">${SVG_SEEK_BACK}</button>
+                            <button type="button" class="btn-minimal-play" id="play-btn-${uid}" title="প্লে / পজ" onclick="togglePlayAudio('${uid}')">${SVG_PLAY}</button>
+                            <button type="button" class="btn-minimal-icon" title="১০ সেকেন্ড সামনে" onclick="seekAudioStep('${uid}', 10)">${SVG_SEEK_FWD}</button>
+                            <div class="minimal-right-slot">${rightSlotControls}</div>
                         </div>
-
                         <div id="dl-box-${uid}" class="dl-status-box">
-                            <div class="dl-progress-track">
-                                <div id="dl-fill-${uid}" class="dl-progress-fill"></div>
-                            </div>
+                            <div class="dl-progress-track"><div id="dl-fill-${uid}" class="dl-progress-fill"></div></div>
                             <div id="dl-text-${uid}" style="font-weight: bold;">ডাউনলোড হচ্ছে... ০%</div>
                         </div>
                     </div>
@@ -1986,50 +1724,34 @@
 
             const savedList = getSavedAudioList();
             let cache = null;
-            if ('caches' in window) {
-                try {
-                    cache = await caches.open(AUDIO_CACHE_NAME);
-                } catch (e) {}
-            }
+            if ('caches' in window) { try { cache = await caches.open(AUDIO_CACHE_NAME); } catch (e) {} }
 
             container.className = '';
             let headerNotice = isOfflineMode 
                 ? `<div style="background: var(--green-soft); color: var(--green-primary); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 12px; border: 1px solid var(--green-primary);">📴 অফলাইন মোড: সেভ করা বয়ানসমূহ ইন্টারনেট ছাড়াই শুনতে পারবেন</div>` 
                 : '';
 
-            const cardsHtml = await Promise.all(
-                files.map((file, idx) => buildSingleAudioCardHtml(file, `main_${idx}`, savedList, cache))
-            );
-
+            const cardsHtml = await Promise.all(files.map((file, idx) => buildSingleAudioCardHtml(file, `main_${idx}`, savedList, cache)));
             container.innerHTML = headerNotice + cardsHtml.join('');
 
             if (oldDropdownWrapper) {
                 if (oldFiles && oldFiles.length > 0) {
-                    const oldCardsHtml = await Promise.all(
-                        oldFiles.map((file, idx) => buildSingleAudioCardHtml(file, `old_${idx}`, savedList, cache))
-                    );
+                    const oldCardsHtml = await Promise.all(oldFiles.map((file, idx) => buildSingleAudioCardHtml(file, `old_${idx}`, savedList, cache)));
                     oldDropdownWrapper.innerHTML = `
                         <details class="old-bayan-details">
                             <summary class="old-bayan-summary">
                                 <span>📂 পুরনো বয়ানসমূহ (${toBnDigits(oldFiles.length)}টি)</span>
                                 <span style="font-size: 13px;">দেখুন ▼</span>
                             </summary>
-                            <div class="old-bayan-body">
-                                ${oldCardsHtml.join('')}
-                            </div>
+                            <div class="old-bayan-body">${oldCardsHtml.join('')}</div>
                         </details>
                     `;
-                } else {
-                    oldDropdownWrapper.innerHTML = '';
-                }
+                } else { oldDropdownWrapper.innerHTML = ''; }
             }
         }
 
         async function saveAudioInApp(url, fileName, uid) {
-            if (!navigator.onLine) {
-                alert("অডিও ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন!");
-                return;
-            }
+            if (!navigator.onLine) return alert("অডিও ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন!");
 
             const btn = document.getElementById(`dl-btn-${uid}`);
             const box = document.getElementById(`dl-box-${uid}`);
@@ -2047,13 +1769,12 @@
             let progressTimer = null;
 
             try {
-                const extMatch = url.match(/\.(mp3|m4a|opus)(\?|$)/i);
-                const fileExt = extMatch ? extMatch[1].toLowerCase() : 'opus';
-                const safeFileName = `deeni_audio_${uid}_${Date.now()}.${fileExt}`;
+                // .opus ফাইলকে .ogg নামে সেভ করা হচ্ছে যাতে Android convertFileSrc audio/ogg হিসেবে প্লে করে
+                const isMp3 = url.toLowerCase().endsWith('.mp3');
+                const safeFileName = `deeni_audio_${uid}_${Date.now()}.${isMp3 ? 'mp3' : 'ogg'}`;
 
                 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     const { Filesystem } = window.Capacitor.Plugins;
-
                     let fakeProgress = 14;
                     progressTimer = setInterval(() => {
                         if (fakeProgress < 92) {
@@ -2063,31 +1784,15 @@
                         }
                     }, 450);
 
-                    const dlResult = await Filesystem.downloadFile({
-                        url: url,
-                        path: safeFileName,
-                        directory: 'DATA'
-                    });
-
-                    clearInterval(progressTimer);
-                    progressTimer = null;
+                    const dlResult = await Filesystem.downloadFile({ url: url, path: safeFileName, directory: 'DATA' });
+                    clearInterval(progressTimer); progressTimer = null;
 
                     if (dlResult && dlResult.path) {
-                        saveAudioMetadata({
-                            name: fileName,
-                            url: url,
-                            safeName: safeFileName,
-                            localUri: dlResult.path
-                        });
-
+                        saveAudioMetadata({ name: fileName, url: url, safeName: safeFileName, localUri: dlResult.path });
                         fill.style.width = "100%";
                         text.style.color = "#15803d";
                         text.innerText = "✅ সেভ সম্পন্ন!";
-
-                        setTimeout(() => {
-                            isAudioLoaded = false;
-                            fetchAudiosFromArchive();
-                        }, 600);
+                        setTimeout(() => { isAudioLoaded = false; fetchAudiosFromArchive(); }, 600);
                         return;
                     }
                 }
@@ -2095,7 +1800,6 @@
                 const response = await fetch(url, { mode: 'cors', redirect: 'follow' });
                 if (!response.ok) throw new Error("সার্ভার সংযোগ ব্যর্থ");
                 const blob = await response.blob();
-
                 const cache = await caches.open(AUDIO_CACHE_NAME);
                 await cache.put(url, new Response(blob));
 
@@ -2103,15 +1807,10 @@
                 fill.style.width = "100%";
                 text.style.color = "#15803d";
                 text.innerText = "✅ সেভ সম্পন্ন!";
-
-                setTimeout(() => {
-                    isAudioLoaded = false;
-                    fetchAudiosFromArchive();
-                }, 600);
+                setTimeout(() => { isAudioLoaded = false; fetchAudiosFromArchive(); }, 600);
 
             } catch (error) {
                 if (progressTimer) clearInterval(progressTimer);
-                console.error("Save failed:", error);
                 fill.style.width = "0%";
                 text.style.color = "#dc2626";
                 text.innerText = "❌ ব্যর্থ হয়েছে, আবার চেষ্টা করুন।";
@@ -2123,115 +1822,72 @@
         async function deleteOfflineAudio(url, fileName) {
             if (!confirm("অফলাইন মেমোরি থেকে এই অডিওটি মুছে ফেলতে চান?")) return;
             const savedItem = getSavedAudioList().find(item => item.name === fileName);
-
             if (activeBlobUrls[fileName]) {
-                if (activeBlobUrls[fileName].startsWith('blob:')) {
-                    URL.revokeObjectURL(activeBlobUrls[fileName]);
-                }
+                if (activeBlobUrls[fileName].startsWith('blob:')) URL.revokeObjectURL(activeBlobUrls[fileName]);
                 delete activeBlobUrls[fileName];
             }
-
             if (savedItem && savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-                try {
-                    await window.Capacitor.Plugins.Filesystem.deleteFile({
-                        path: savedItem.safeName,
-                        directory: 'DATA'
-                    });
-                } catch (e) {}
+                try { await window.Capacitor.Plugins.Filesystem.deleteFile({ path: savedItem.safeName, directory: 'DATA' }); } catch (e) {}
             }
-
-            try {
-                const cache = await caches.open(AUDIO_CACHE_NAME);
-                await cache.delete(url);
-            } catch (e) {}
-
+            try { const cache = await caches.open(AUDIO_CACHE_NAME); await cache.delete(url); } catch (e) {}
             removeAudioMetadata(fileName);
             isAudioLoaded = false;
             fetchAudiosFromArchive();
         }
 
-        // ৪. জেলাভিত্তিক নামাজের সময়সূচি
+        // নামাজের সময়সূচি
         function initDistrictDropdown() {
             const selectEl = document.getElementById('district-select');
             if (!selectEl) return;
-
             const savedDistrict = localStorage.getItem('user_selected_district') || 'Khulna';
-            selectEl.innerHTML = BD_DISTRICTS.map(d => 
-                `<option value="${d.en}" ${d.en === savedDistrict ? 'selected' : ''}>${d.bn} (${d.en})</option>`
-            ).join('');
+            selectEl.innerHTML = BD_DISTRICTS.map(d => `<option value="${d.en}" ${d.en === savedDistrict ? 'selected' : ''}>${d.bn} (${d.en})</option>`).join('');
         }
-
         function onDistrictChange() {
             const selectEl = document.getElementById('district-select');
-            if (!selectEl) return;
-            localStorage.setItem('user_selected_district', selectEl.value);
-            loadPrayerTimes();
+            if (selectEl) { localStorage.setItem('user_selected_district', selectEl.value); loadPrayerTimes(); }
         }
-
         function toBnDigits(str) {
             const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
             return String(str).replace(/\d/g, d => bnDigits[d]);
         }
-
         function parseMinutes(time24) {
-            const clean = time24.split(' ')[0];
-            const [h, m] = clean.split(':').map(Number);
+            const [h, m] = time24.split(' ')[0].split(':').map(Number);
             return h * 60 + m;
         }
-
         function minutesTo12HourBn(totalMins) {
             totalMins = ((totalMins % 1440) + 1440) % 1440;
-            let h = Math.floor(totalMins / 60);
-            const m = totalMins % 60;
+            let h = Math.floor(totalMins / 60), m = totalMins % 60;
             const period = h >= 12 ? 'PM' : 'AM';
             h = h % 12 || 12;
-            const formatted = `${h < 10 ? '0' + h : h}:${m < 10 ? '0' + m : m} ${period}`;
-            return toBnDigits(formatted);
+            return toBnDigits(`${h < 10 ? '0' + h : h}:${m < 10 ? '0' + m : m} ${period}`);
         }
-
-        function formatTo12HourBn(time24) {
-            if (!time24) return '--:--';
-            return minutesTo12HourBn(parseMinutes(time24));
-        }
+        function formatTo12HourBn(time24) { return time24 ? minutesTo12HourBn(parseMinutes(time24)) : '--:--'; }
 
         async function loadPrayerTimes() {
             const container = document.getElementById('prayer-times-container');
             const naflContainer = document.getElementById('nafl-times-container');
             const city = localStorage.getItem('user_selected_district') || 'Khulna';
             const cacheKey = 'prayer_cache_' + city;
-
             const cached = localStorage.getItem(cacheKey);
             if (cached) {
-                try {
-                    const parsed = JSON.parse(cached);
-                    renderPrayerUI(parsed.timings, parsed.dateReadable);
-                } catch(e) {}
+                try { const parsed = JSON.parse(cached); renderPrayerUI(parsed.timings, parsed.dateReadable); } catch(e) {}
             } else {
                 container.innerHTML = '<div class="status-box">নামাজের সময়সূচি লোড হচ্ছে...</div>';
                 naflContainer.innerHTML = '';
             }
-
             if (navigator.onLine) {
                 try {
-                    const apiUrl = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Bangladesh&method=1&school=1`;
-                    const response = await fetchWithTimeout(apiUrl, 4500);
+                    const response = await fetchWithTimeout(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Bangladesh&method=1&school=1`, 4500);
                     if (response.ok) {
                         const json = await response.json();
                         if (json && json.data && json.data.timings) {
-                            const timings = json.data.timings;
-                            const dateReadable = json.data.date ? json.data.date.readable : '';
+                            const timings = json.data.timings, dateReadable = json.data.date ? json.data.date.readable : '';
                             localStorage.setItem(cacheKey, JSON.stringify({ timings, dateReadable }));
                             renderPrayerUI(timings, dateReadable);
                         }
                     }
-                } catch (err) {
-                    if (!cached) {
-                        container.innerHTML = '<div class="status-box">সময়সূচি লোড করতে ইন্টারনেট সংযোগ প্রয়োজন।</div>';
-                    }
-                }
-            } else if (!cached) {
-                container.innerHTML = '<div class="status-box">📡 অফলাইনে আছেন। প্রথমবার সময়সূচি ডাউনলোড করতে ইন্টারনেট চালু করুন।</div>';
-            }
+                } catch (err) { if (!cached) container.innerHTML = '<div class="status-box">সময়সূচি লোড করতে ইন্টারনেট সংযোগ প্রয়োজন।</div>'; }
+            } else if (!cached) { container.innerHTML = '<div class="status-box">📡 অফলাইনে আছেন।</div>'; }
         }
 
         function renderPrayerUI(timings, dateReadable) {
@@ -2239,17 +1895,11 @@
             const naflContainer = document.getElementById('nafl-times-container');
             const dateInfoEl = document.getElementById('prayer-date-info');
             if (!container) return;
+            if (dateInfoEl && dateReadable) dateInfoEl.innerText = `📅 তারিখ: ${dateReadable}`;
 
-            if (dateInfoEl && dateReadable) {
-                dateInfoEl.innerText = `📅 তারিখ: ${dateReadable}`;
-            }
-
-            const fajrStr = formatTo12HourBn(timings.Fajr);
-            const sunriseStr = formatTo12HourBn(timings.Sunrise);
-            const dhuhrStr = formatTo12HourBn(timings.Dhuhr);
-            const asrStr = formatTo12HourBn(timings.Asr);
-            const maghribStr = formatTo12HourBn(timings.Maghrib);
-            const ishaStr = formatTo12HourBn(timings.Isha);
+            const fajrStr = formatTo12HourBn(timings.Fajr), sunriseStr = formatTo12HourBn(timings.Sunrise),
+                  dhuhrStr = formatTo12HourBn(timings.Dhuhr), asrStr = formatTo12HourBn(timings.Asr),
+                  maghribStr = formatTo12HourBn(timings.Maghrib), ishaStr = formatTo12HourBn(timings.Isha);
 
             const fardRows = [
                 { icon: '🌙', name: 'ফজর (সেহরির শেষ)', time: `${fajrStr} - ${sunriseStr}` },
@@ -2258,52 +1908,23 @@
                 { icon: '🌇', name: 'মাগরিব (ইফতার)', time: `${maghribStr} - ${ishaStr}` },
                 { icon: '🌌', name: 'এশা', time: `${ishaStr} - ${fajrStr}` }
             ];
+            container.innerHTML = `<div class="prayer-section-header">🕌 পাঁচ ওয়াক্ত নামাজের সময়সীমা</div>` +
+                fardRows.map(r => `<div class="prayer-row"><div class="prayer-name"><span>${r.icon}</span><span>${r.name}</span></div><div class="prayer-time">${r.time}</div></div>`).join('');
 
-            container.innerHTML = `
-                <div class="prayer-section-header">🕌 পাঁচ ওয়াক্ত নামাজের সময়সীমা</div>
-                ${fardRows.map(r => `
-                    <div class="prayer-row">
-                        <div class="prayer-name"><span>${r.icon}</span><span>${r.name}</span></div>
-                        <div class="prayer-time">${r.time}</div>
-                    </div>
-                `).join('')}
-            `;
-
-            const sunriseMins = parseMinutes(timings.Sunrise);
-            const dhuhrMins = parseMinutes(timings.Dhuhr);
-            const fajrMins = parseMinutes(timings.Fajr);
-
-            const ishraqStart = minutesTo12HourBn(sunriseMins + 15);
-            const ishraqEnd = minutesTo12HourBn(sunriseMins + 90);
-
-            const chashtStart = minutesTo12HourBn(Math.floor((sunriseMins + dhuhrMins) / 2));
-            const chashtEnd = minutesTo12HourBn(dhuhrMins - 10);
-
+            const sunriseMins = parseMinutes(timings.Sunrise), dhuhrMins = parseMinutes(timings.Dhuhr), fajrMins = parseMinutes(timings.Fajr);
             const nightDuration = (1440 - parseMinutes(timings.Maghrib)) + fajrMins;
-            const lastThirdStart = fajrMins - Math.floor(nightDuration / 3);
-            const tahajjudStart = minutesTo12HourBn(lastThirdStart);
-            const tahajjudEnd = minutesTo12HourBn(fajrMins - 2);
-
             const naflRows = [
-                { icon: '✨', name: 'ইশরাক', time: `${ishraqStart} - ${ishraqEnd}` },
-                { icon: '🔆', name: 'চাশত (সালাতুত দুহা)', time: `${chashtStart} - ${chashtEnd}` },
-                { icon: '🤲', name: 'তাহাজ্জুদ (উত্তম সময়)', time: `${tahajjudStart} - ${tahajjudEnd}` }
+                { icon: '✨', name: 'ইশরাক', time: `${minutesTo12HourBn(sunriseMins + 15)} - ${minutesTo12HourBn(sunriseMins + 90)}` },
+                { icon: '🔆', name: 'চাশত (সালাতুত দুহা)', time: `${minutesTo12HourBn(Math.floor((sunriseMins + dhuhrMins) / 2))} - ${minutesTo12HourBn(dhuhrMins - 10)}` },
+                { icon: '🤲', name: 'তাহাজ্জুদ (উত্তম সময়)', time: `${minutesTo12HourBn(fajrMins - Math.floor(nightDuration / 3))} - ${minutesTo12HourBn(fajrMins - 2)}` }
             ];
-
             if (naflContainer) {
-                naflContainer.innerHTML = `
-                    <div class="prayer-section-header">📿 নফল নামাজের সময়সূচি</div>
-                    ${naflRows.map(r => `
-                        <div class="prayer-row">
-                            <div class="prayer-name"><span>${r.icon}</span><span>${r.name}</span></div>
-                            <div class="prayer-time">${r.time}</div>
-                        </div>
-                    `).join('')}
-                `;
+                naflContainer.innerHTML = `<div class="prayer-section-header">📿 নফল নামাজের সময়সূচি</div>` +
+                    naflRows.map(r => `<div class="prayer-row"><div class="prayer-name"><span>${r.icon}</span><span>${r.name}</span></div><div class="prayer-time">${r.time}</div></div>`).join('');
             }
         }
 
-        // ৫. প্রবন্ধ, কিতাব (PDF / TXT), টপ ব্যানার নোটিশ ও সোশ্যাল লিংক লোড
+        // প্রবন্ধ ও কিতাব
         async function fetchContent() {
             const cachedSiteData = localStorage.getItem('user_cached_site_data');
             let hasCache = false;
@@ -2316,10 +1937,8 @@
                     hasCache = true;
                 } catch(e) {}
             }
-
             if (navigator.onLine) {
-                const urlsToTry = [`${REMOTE_BASE_URL}${DATA_URL}?t=${Date.now()}`, `${DATA_URL}?t=${Date.now()}`];
-                for (const targetUrl of urlsToTry) {
+                for (const targetUrl of [`${REMOTE_BASE_URL}${DATA_URL}?t=${Date.now()}`, `${DATA_URL}?t=${Date.now()}`]) {
                     try {
                         const response = await fetchWithTimeout(targetUrl, 3500);
                         if (response.ok) {
@@ -2333,17 +1952,11 @@
                     } catch (error) {}
                 }
             }
-            if (!hasCache) {
-                renderArticles([]);
-                renderNoticeBannerSlider([]);
-            }
+            if (!hasCache) { renderArticles([]); renderNoticeBannerSlider([]); }
         }
 
         function handleArticleToggle(detailsEl) {
             const cardEl = detailsEl.closest('.article-card-item');
-            const idx = detailsEl.dataset.idx;
-            const isPdf = detailsEl.dataset.ispdf === '1';
-
             if (detailsEl.open) {
                 document.querySelectorAll('.article-card-item details').forEach(d => {
                     if (d !== detailsEl) {
@@ -2354,14 +1967,6 @@
                 });
                 if (cardEl) cardEl.classList.add('is-open');
                 document.body.classList.add('fullscreen-reading');
-
-                if (isPdf) {
-                    if (!loadedPdfDocs[idx]) {
-                        initPdfViewer(idx, detailsEl.dataset.fileurl);
-                    } else if (!loadedPdfDocs[idx].isIframe) {
-                        setTimeout(() => fitPdfToScreen(idx), 80);
-                    }
-                }
             } else {
                 if (cardEl) cardEl.classList.remove('is-open');
                 exitFullscreenReading();
@@ -2372,9 +1977,7 @@
             document.body.classList.remove('fullscreen-reading');
             document.body.classList.remove('forced-landscape');
             document.querySelectorAll('.rotate-mode-btn').forEach(b => b.classList.remove('active-mode'));
-            if (screen.orientation && screen.orientation.unlock) {
-                try { screen.orientation.unlock(); } catch (e) {}
-            }
+            if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
         }
 
         function closeCurrentBook(articleIdx) {
@@ -2390,38 +1993,24 @@
         async function toggleLandscapeReading(event, btnEl) {
             event.stopPropagation();
             const isCurrentlyLandscape = document.body.classList.contains('forced-landscape');
-
             if (!isCurrentlyLandscape) {
-                if (screen.orientation && screen.orientation.lock) {
-                    try {
-                        await screen.orientation.lock('landscape');
-                    } catch (e) {}
-                }
+                if (screen.orientation && screen.orientation.lock) { try { await screen.orientation.lock('landscape'); } catch (e) {} }
                 document.body.classList.add('forced-landscape');
                 document.querySelectorAll('.rotate-mode-btn').forEach(b => b.classList.add('active-mode'));
             } else {
                 document.body.classList.remove('forced-landscape');
                 document.querySelectorAll('.rotate-mode-btn').forEach(b => b.classList.remove('active-mode'));
-                if (screen.orientation && screen.orientation.unlock) {
-                    try { screen.orientation.unlock(); } catch (e) {}
-                }
+                if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
             }
-
-            setTimeout(() => {
-                document.querySelectorAll('.article-card-item.is-open details[data-ispdf="1"]').forEach(d => {
-                    const idx = d.dataset.idx;
-                    if (loadedPdfDocs[idx] && !loadedPdfDocs[idx].isIframe) {
-                        fitPdfToScreen(idx);
-                    }
-                });
-            }, 150);
+            if (activePdfState && !activePdfState.isIframe) {
+                setTimeout(() => fitActivePdfToScreen(), 150);
+            }
         }
 
         function formatBookWithTOC(rawText, articleIdx) {
             const lines = rawText.split(/\r?\n/);
             const tocItems = [];
             let headingCounter = 0;
-
             const processedLines = lines.map(line => {
                 const trimmed = line.trim();
                 if (trimmed.startsWith('## ')) {
@@ -2437,24 +2026,15 @@
                 }
                 return line;
             });
-
             const rotateBtnHtml = `<button type="button" class="toc-circle-btn rotate-mode-btn" title="আড়াআড়ি পড়ুন" onclick="toggleLandscapeReading(event, this)">${SVG_ROTATE_PHONE}</button>`;
-            const closeBtnHtml = `<button type="button" class="toc-circle-btn" title="বন্ধ করুন" onclick="closeCurrentBook(${articleIdx})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
-
+            const closeBtnHtml = `<button type="button" class="toc-circle-btn" title="বন্ধ করুন" onclick="closeCurrentBook(${articleIdx})">✕</button>`;
             if (tocItems.length > 0) {
-                const listHtml = tocItems.map(item =>
-                    `<div class="toc-list-item ${item.isSub ? 'is-sub' : ''}" onclick="selectTocItem('${item.id}', 'toc-panel-${articleIdx}')">${item.isSub ? '↳ ' : ''}${item.title}</div>`
-                ).join('');
-
-                const tocBtnHtml = `<button type="button" class="toc-circle-btn" title="সূচিপত্র" onclick="toggleTocPanel(event, 'toc-panel-${articleIdx}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`;
+                const listHtml = tocItems.map(item => `<div class="toc-list-item ${item.isSub ? 'is-sub' : ''}" onclick="selectTocItem('${item.id}', 'toc-panel-${articleIdx}')">${item.isSub ? '↳ ' : ''}${item.title}</div>`).join('');
+                const tocBtnHtml = `<button type="button" class="toc-circle-btn" title="সূচিপত্র" onclick="toggleTocPanel(event, 'toc-panel-${articleIdx}')">▼</button>`;
                 const floatingCornerHtml = `<div id="toc-top-${articleIdx}" class="toc-floating-corner"><div class="reader-floating-btns">${rotateBtnHtml}${tocBtnHtml}${closeBtnHtml}</div><div id="toc-panel-${articleIdx}" class="toc-dropdown-panel"><div class="toc-panel-header">📑 সূচিপত্র (${toBnDigits(tocItems.length)}টি অধ্যায়)</div>${listHtml}</div></div>`;
-
-                const footerBtnHtml = `<div style="text-align: right; white-space: normal;"><button type="button" class="back-to-toc-btn" onclick="jumpToBookSection('toc-top-${articleIdx}')">⬆️ উপরে ফিরে যান</button></div>`;
-                return floatingCornerHtml + processedLines.join('\n') + footerBtnHtml;
+                return floatingCornerHtml + processedLines.join('\n') + `<div style="text-align: right; white-space: normal;"><button type="button" class="back-to-toc-btn" onclick="jumpToBookSection('toc-top-${articleIdx}')">⬆️ উপরে ফিরে যান</button></div>`;
             }
-
-            const simpleFloatingHtml = `<div class="toc-floating-corner"><div class="reader-floating-btns">${rotateBtnHtml}${closeBtnHtml}</div></div>`;
-            return simpleFloatingHtml + rawText;
+            return `<div class="toc-floating-corner"><div class="reader-floating-btns">${rotateBtnHtml}${closeBtnHtml}</div></div>` + rawText;
         }
 
         function toggleTocPanel(event, panelId) {
@@ -2465,514 +2045,384 @@
             document.querySelectorAll('.toc-dropdown-panel').forEach(p => p.classList.remove('open'));
             if (!isOpen) panel.classList.add('open');
         }
-
         function selectTocItem(targetId, panelId) {
             const panel = document.getElementById(panelId);
             if (panel) panel.classList.remove('open');
             jumpToBookSection(targetId);
         }
-
         function jumpToBookSection(targetId) {
-            if (!targetId) return;
             const targetEl = document.getElementById(targetId);
-            if (targetEl) {
-                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.toc-floating-corner')) {
-                document.querySelectorAll('.toc-dropdown-panel').forEach(p => p.classList.remove('open'));
-            }
+            if (!e.target.closest('.toc-floating-corner')) document.querySelectorAll('.toc-dropdown-panel').forEach(p => p.classList.remove('open'));
         });
 
-        // ফোনের স্টোরেজে সেভ করা PDF-এর তালিকা ম্যানেজমেন্ট
+        // ==========================================
+        // ডেডিকেটেড Foxit-স্টাইল PDF ওভারলে ও জুম ইঞ্জিন
+        // ==========================================
         function getSavedPdfList() {
-            try {
-                return JSON.parse(localStorage.getItem('user_offline_pdf_list_v1')) || [];
-            } catch (e) {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem('user_offline_pdf_list_v1')) || []; }
+            catch (e) { return []; }
         }
-
         function savePdfMetadata(pdfObj) {
             const list = getSavedPdfList().filter(item => item.url !== pdfObj.url);
             list.push(pdfObj);
             localStorage.setItem('user_offline_pdf_list_v1', JSON.stringify(list));
         }
-
         function removePdfMetadata(pdfUrl) {
             const list = getSavedPdfList().filter(item => item.url !== pdfUrl);
             localStorage.setItem('user_offline_pdf_list_v1', JSON.stringify(list));
         }
-
-        function updatePdfProgressUI(idx, percent, sizeText) {
-            const pctEl = document.getElementById(`pdf-pct-${idx}`);
-            const fillEl = document.getElementById(`pdf-fill-${idx}`);
-            const subEl = document.getElementById(`pdf-sub-${idx}`);
-            if (pctEl) pctEl.innerText = `${toBnDigits(percent)}%`;
-            if (fillEl) fillEl.style.width = `${percent}%`;
-            if (subEl && sizeText) subEl.innerText = sizeText;
-        }
-
-        async function deleteOfflinePdf(idx, pdfUrl) {
-            if (!confirm("ফোনের স্টোরেজ থেকে এই PDF কিতাবটি মুছে ফেলতে চান?")) return;
-            const fullUrl = pdfUrl.startsWith('http') ? pdfUrl : `${REMOTE_BASE_URL}${pdfUrl}`;
-            const savedItem = getSavedPdfList().find(item => item.url === fullUrl);
-
-            if (savedItem && savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-                try {
-                    await window.Capacitor.Plugins.Filesystem.deleteFile({
-                        path: savedItem.safeName,
-                        directory: 'DATA'
-                    });
-                } catch (e) {}
-            }
-
-            removePdfMetadata(fullUrl);
-            delete loadedPdfDocs[idx];
-            alert("✅ ফোনের স্টোরেজ থেকে কিতাবটি মুছে ফেলা হয়েছে।");
-            closeCurrentBook(idx);
-        }
-
         function base64ToUint8Array(base64Str) {
             let clean = String(base64Str).replace(/\s/g, '');
             if (clean.startsWith('data:')) clean = clean.split(',')[1] || '';
             const binary = atob(clean);
-            const len = binary.length;
-            const bytes = new Uint8Array(len);
-            for (let i = 0; i < len; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
             return bytes;
         }
 
-        function showPdfZoomBadge(idx, ratio) {
-            const badge = document.getElementById(`pdf-zoom-badge-${idx}`);
+        function showZoomBadge(ratio) {
+            const badge = document.getElementById('pdf-zoom-badge');
             if (!badge) return;
             badge.innerText = `${toBnDigits(Math.round(ratio * 100))}%`;
             badge.classList.add('visible');
-            clearTimeout(badge._hideTimer);
-            badge._hideTimer = setTimeout(() => badge.classList.remove('visible'), 1100);
+            clearTimeout(badge._t);
+            badge._t = setTimeout(() => badge.classList.remove('visible'), 1000);
         }
 
-        // Foxit / Acrobat স্টাইল পিঞ্চ-জুম, ডাবল-ট্যাপ জুম ও 2D প্যানিং বাইন্ডিং
-        function bindPdfPinchAndPanGestures(idx) {
-            const viewportEl = document.getElementById(`pdf-viewport-${idx}`);
-            const stageEl = document.getElementById(`pdf-zoom-stage-${idx}`);
-            if (!viewportEl || !stageEl || viewportEl.dataset.gesturesBound === '1') return;
-            viewportEl.dataset.gesturesBound = '1';
+        function closePdfOverlay() {
+            const overlay = document.getElementById('pdf-fullscreen-overlay');
+            if (overlay) overlay.classList.remove('open');
+            exitFullscreenReading();
+        }
 
-            let isPinching = false;
-            let initialPinchDist = 0;
-            let livePinchFactor = 1;
-            let pinchCenterViewportX = 0;
-            let pinchCenterViewportY = 0;
-            let startScrollLeft = 0;
-            let startScrollTop = 0;
-            let lastTapTime = 0;
-
-            function getTouchDist(t1, t2) {
-                return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        async function deleteActiveOfflinePdf() {
+            if (!activePdfState) return;
+            if (!confirm("ফোনের স্টোরেজ থেকে এই PDF কিতাবটি মুছে ফেলতে চান?")) return;
+            const fullUrl = activePdfState.fullUrl;
+            const savedItem = getSavedPdfList().find(item => item.url === fullUrl);
+            if (savedItem && savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+                try { await window.Capacitor.Plugins.Filesystem.deleteFile({ path: savedItem.safeName, directory: 'DATA' }); } catch (e) {}
             }
+            removePdfMetadata(fullUrl);
+            activePdfState = null;
+            alert("✅ কিতাবটি মুছে ফেলা হয়েছে।");
+            closePdfOverlay();
+        }
 
-            viewportEl.addEventListener('touchstart', (e) => {
-                const state = loadedPdfDocs[idx];
-                if (!state || state.isIframe) return;
+        // পিঞ্চ-জুম ও ডাবল-ট্যাপ জুম ইভেন্ট (একবারই বাইন্ড হবে)
+        (function initPdfGesturesOnce() {
+            const viewport = document.getElementById('pdf-scroll-viewport');
+            const stage = document.getElementById('pdf-zoom-stage');
+            if (!viewport || !stage) return;
 
+            let isPinching = false, startDist = 0, pinchRatio = 1;
+            let cx = 0, cy = 0, sLeft = 0, sTop = 0, lastTap = 0;
+
+            const dist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+            viewport.addEventListener('touchstart', (e) => {
+                if (!activePdfState || activePdfState.isIframe) return;
                 if (e.touches.length === 2) {
                     isPinching = true;
-                    livePinchFactor = 1;
-                    initialPinchDist = getTouchDist(e.touches[0], e.touches[1]);
-
-                    const rect = viewportEl.getBoundingClientRect();
-                    pinchCenterViewportX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
-                    pinchCenterViewportY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
-                    startScrollLeft = viewportEl.scrollLeft;
-                    startScrollTop = viewportEl.scrollTop;
+                    pinchRatio = 1;
+                    startDist = dist(e.touches[0], e.touches[1]);
+                    const rect = viewport.getBoundingClientRect();
+                    cx = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+                    cy = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+                    sLeft = viewport.scrollLeft;
+                    sTop = viewport.scrollTop;
                 }
             }, { passive: true });
 
-            viewportEl.addEventListener('touchmove', (e) => {
-                const state = loadedPdfDocs[idx];
-                if (!state || state.isIframe) return;
-
-                if (isPinching && e.touches.length === 2 && initialPinchDist > 0) {
+            viewport.addEventListener('touchmove', (e) => {
+                if (!activePdfState || activePdfState.isIframe) return;
+                if (isPinching && e.touches.length === 2 && startDist > 0) {
                     e.preventDefault();
-                    const currentDist = getTouchDist(e.touches[0], e.touches[1]);
-                    const rawFactor = currentDist / initialPinchDist;
-
-                    const minFactor = (state.fitScale * 0.85) / state.scale;
-                    const maxFactor = (state.fitScale * 3.5) / state.scale;
-                    livePinchFactor = Math.min(maxFactor, Math.max(minFactor, rawFactor));
-
-                    stageEl.style.transform = `scale(${livePinchFactor})`;
-                    showPdfZoomBadge(idx, (state.scale * livePinchFactor) / state.fitScale);
+                    const raw = dist(e.touches[0], e.touches[1]) / startDist;
+                    const minR = (activePdfState.fitScale * 0.85) / activePdfState.scale;
+                    const maxR = (activePdfState.fitScale * 3.5) / activePdfState.scale;
+                    pinchRatio = Math.min(maxR, Math.max(minR, raw));
+                    stage.style.transform = `scale(${pinchRatio})`;
+                    showZoomBadge((activePdfState.scale * pinchRatio) / activePdfState.fitScale);
                 }
             }, { passive: false });
 
-            viewportEl.addEventListener('touchend', (e) => {
-                const state = loadedPdfDocs[idx];
-                if (!state || state.isIframe) return;
-
+            viewport.addEventListener('touchend', (e) => {
+                if (!activePdfState || activePdfState.isIframe) return;
                 if (isPinching && e.touches.length < 2) {
                     isPinching = false;
-                    stageEl.style.transform = '';
-
-                    if (Math.abs(livePinchFactor - 1) > 0.04) {
-                        const oldScale = state.scale;
-                        const newScale = Math.min(state.fitScale * 3.5, Math.max(state.fitScale * 0.85, oldScale * livePinchFactor));
+                    stage.style.transform = '';
+                    if (Math.abs(pinchRatio - 1) > 0.04) {
+                        const oldScale = activePdfState.scale;
+                        const newScale = Math.min(activePdfState.fitScale * 3.5, Math.max(activePdfState.fitScale * 0.85, oldScale * pinchRatio));
                         const actualRatio = newScale / oldScale;
-
-                        const contentAnchorX = startScrollLeft + pinchCenterViewportX;
-                        const contentAnchorY = startScrollTop + pinchCenterViewportY;
-
-                        state.scale = newScale;
-                        buildPdfPagePlaceholders(idx, () => {
-                            viewportEl.scrollLeft = Math.max(0, contentAnchorX * actualRatio - pinchCenterViewportX);
-                            viewportEl.scrollTop = Math.max(0, contentAnchorY * actualRatio - pinchCenterViewportY);
+                        activePdfState.scale = newScale;
+                        renderActivePdfPlaceholders(() => {
+                            viewport.scrollLeft = Math.max(0, (sLeft + cx) * actualRatio - cx);
+                            viewport.scrollTop = Math.max(0, (sTop + cy) * actualRatio - cy);
                         });
                     }
-                    livePinchFactor = 1;
+                    pinchRatio = 1;
                     return;
                 }
 
-                // ডাবল-ট্যাপ জুম ইন / জুম রিসেট
+                // ডাবল-ট্যাপ জুম
                 if (e.touches.length === 0 && e.changedTouches.length === 1) {
                     const now = Date.now();
-                    if (now - lastTapTime < 280) {
-                        lastTapTime = 0;
-                        const rect = viewportEl.getBoundingClientRect();
-                        const tapX = e.changedTouches[0].clientX - rect.left;
-                        const tapY = e.changedTouches[0].clientY - rect.top;
-                        const oldScale = state.scale;
-
-                        const targetScale = (state.scale > state.fitScale * 1.15)
-                            ? state.fitScale
-                            : state.fitScale * 1.85;
-
-                        const ratio = targetScale / oldScale;
-                        const anchorX = viewportEl.scrollLeft + tapX;
-                        const anchorY = viewportEl.scrollTop + tapY;
-
-                        state.scale = targetScale;
-                        showPdfZoomBadge(idx, targetScale / state.fitScale);
-                        buildPdfPagePlaceholders(idx, () => {
-                            viewportEl.scrollLeft = Math.max(0, anchorX * ratio - tapX);
-                            viewportEl.scrollTop = Math.max(0, anchorY * ratio - tapY);
+                    if (now - lastTap < 280) {
+                        lastTap = 0;
+                        const rect = viewport.getBoundingClientRect();
+                        const tx = e.changedTouches[0].clientX - rect.left;
+                        const ty = e.changedTouches[0].clientY - rect.top;
+                        const oldScale = activePdfState.scale;
+                        const newScale = (oldScale > activePdfState.fitScale * 1.15) ? activePdfState.fitScale : activePdfState.fitScale * 1.9;
+                        const ratio = newScale / oldScale;
+                        const ax = viewport.scrollLeft + tx, ay = viewport.scrollTop + ty;
+                        activePdfState.scale = newScale;
+                        showZoomBadge(newScale / activePdfState.fitScale);
+                        renderActivePdfPlaceholders(() => {
+                            viewport.scrollLeft = Math.max(0, ax * ratio - tx);
+                            viewport.scrollTop = Math.max(0, ay * ratio - ty);
                         });
-                    } else {
-                        lastTapTime = now;
-                    }
+                    } else { lastTap = now; }
                 }
             }, { passive: true });
-        }
+        })();
 
-        // সরাসরি ফোনের স্টোরেজে সেভ করে তারপর অ্যাপের ভেতরেই PDF ওপেন
-        async function initPdfViewer(idx, pdfUrl) {
-            const statusEl = document.getElementById(`pdf-status-${idx}`);
-            const viewportEl = document.getElementById(`pdf-viewport-${idx}`);
-            const totalPagesEl = document.getElementById(`pdf-total-pages-${idx}`);
-            if (!viewportEl) return;
+        async function openPdfOverlay(pdfUrl) {
+            const overlay = document.getElementById('pdf-fullscreen-overlay');
+            const statusBox = document.getElementById('pdf-status-box');
+            const stage = document.getElementById('pdf-zoom-stage');
+            const viewport = document.getElementById('pdf-scroll-viewport');
+            const totalEl = document.getElementById('active-pdf-total-pages');
+            if (!overlay || !stage || !viewport) return;
 
+            overlay.classList.add('open');
             const fullUrl = pdfUrl.startsWith('http') ? pdfUrl : `${REMOTE_BASE_URL}${pdfUrl}`;
+
+            // একই PDF আগে থেকেই লোড করা থাকলে সরাসরি দেখানো
+            if (activePdfState && activePdfState.fullUrl === fullUrl && !activePdfState.isIframe) {
+                return;
+            }
+
+            stage.innerHTML = '';
             const isCapacitorNative = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
 
             if (isCapacitorNative) {
                 const { Filesystem } = window.Capacitor.Plugins;
-                let progressListener = null;
-                let fakeTimer = null;
+                let progressListener = null, fakeTimer = null;
+
+                const updateProg = (pct, sub) => {
+                    const pEl = document.getElementById('ov-pdf-pct'), fEl = document.getElementById('ov-pdf-fill'), sEl = document.getElementById('ov-pdf-sub');
+                    if (pEl) pEl.innerText = `${toBnDigits(pct)}%`;
+                    if (fEl) fEl.style.width = `${pct}%`;
+                    if (sEl && sub) sEl.innerText = sub;
+                };
 
                 try {
-                    if (statusEl) {
-                        statusEl.style.display = "block";
-                        statusEl.innerHTML = `
-                            <div class="pdf-loader-card">
-                                <div style="font-size: 14px; font-weight: bold;">📥 ফোনে সেভ হচ্ছে... <span id="pdf-pct-${idx}" style="font-size: 16px; color: #fde047;">০%</span></div>
-                                <div class="pdf-progress-track">
-                                    <div id="pdf-fill-${idx}" class="pdf-progress-fill"></div>
-                                </div>
-                                <div id="pdf-sub-${idx}" style="font-size: 11.5px; color: #d5dfd9;">ফাইল যাচাই করা হচ্ছে...</div>
-                            </div>
-                        `;
-                    }
+                    statusBox.style.display = 'block';
+                    statusBox.innerHTML = `<div class="pdf-loader-card"><div style="font-size:14px;font-weight:bold;">📥 ফোনে সেভ হচ্ছে... <span id="ov-pdf-pct" style="color:#fde047;">০%</span></div><div class="pdf-progress-track"><div id="ov-pdf-fill" class="pdf-progress-fill"></div></div><div id="ov-pdf-sub" style="font-size:11.5px;color:#d5dfd9;">ফাইল যাচাই করা হচ্ছে...</div></div>`;
 
                     let savedItem = getSavedPdfList().find(item => item.url === fullUrl);
                     let fileUri = null;
 
                     if (savedItem && savedItem.safeName) {
                         try {
-                            const uriRes = await Filesystem.getUri({
-                                path: savedItem.safeName,
-                                directory: 'DATA'
-                            });
-                            if (uriRes && uriRes.uri) {
-                                fileUri = uriRes.uri;
-                                updatePdfProgressUI(idx, 100, 'অফলাইন স্টোরেজ থেকে খুলছে...');
-                            }
-                        } catch (e) {
-                            savedItem = null;
-                        }
+                            const uriRes = await Filesystem.getUri({ path: savedItem.safeName, directory: 'DATA' });
+                            if (uriRes && uriRes.uri) { fileUri = uriRes.uri; updateProg(100, 'অফলাইন স্টোরেজ থেকে খুলছে...'); }
+                        } catch (e) { savedItem = null; }
                     }
 
                     if (!fileUri) {
-                        if (!navigator.onLine) {
-                            throw new Error("প্রথমবার কিতাবটি ফোনে সেভ করতে ইন্টারনেট সংযোগ চালু করুন।");
-                        }
-
-                        const safePdfName = `deeni_kitab_${idx}_${Date.now()}.pdf`;
-                        let realProgressActive = false;
-
+                        if (!navigator.onLine) throw new Error("প্রথমবার কিতাবটি সেভ করতে ইন্টারনেট চালু করুন।");
+                        const safePdfName = `deeni_kitab_${Date.now()}.pdf`;
+                        let realProg = false;
                         if (typeof Filesystem.addListener === 'function') {
                             try {
                                 progressListener = await Filesystem.addListener('progress', (prog) => {
                                     if (prog && prog.contentLength > 0) {
-                                        realProgressActive = true;
+                                        realProg = true;
                                         const pct = Math.min(99, Math.round((prog.bytes / prog.contentLength) * 100));
-                                        const recMB = (prog.bytes / (1024 * 1024)).toFixed(1);
-                                        const totMB = (prog.contentLength / (1024 * 1024)).toFixed(1);
-                                        updatePdfProgressUI(idx, pct, `${toBnDigits(recMB)} MB / ${toBnDigits(totMB)} MB`);
+                                        updateProg(pct, `${toBnDigits((prog.bytes/1048576).toFixed(1))} MB / ${toBnDigits((prog.contentLength/1048576).toFixed(1))} MB`);
                                     }
                                 });
                             } catch (e) {}
                         }
-
                         let fakePct = 8;
-                        fakeTimer = setInterval(() => {
-                            if (!realProgressActive && fakePct < 92) {
-                                fakePct += 3;
-                                updatePdfProgressUI(idx, fakePct, 'ফোনের স্টোরেজে ডাউনলোড হচ্ছে...');
-                            }
-                        }, 500);
+                        fakeTimer = setInterval(() => { if (!realProg && fakePct < 92) { fakePct += 3; updateProg(fakePct, 'ডাউনলোড হচ্ছে...'); } }, 500);
 
-                        const dlResult = await Filesystem.downloadFile({
-                            url: fullUrl,
-                            path: safePdfName,
-                            directory: 'DATA',
-                            progress: true
-                        });
+                        const dlResult = await Filesystem.downloadFile({ url: fullUrl, path: safePdfName, directory: 'DATA', progress: true });
+                        clearInterval(fakeTimer); fakeTimer = null;
+                        if (progressListener && progressListener.remove) { progressListener.remove(); progressListener = null; }
+                        if (!dlResult || !dlResult.path) throw new Error("PDF ডাউনলোড ব্যর্থ হয়েছে।");
 
-                        clearInterval(fakeTimer);
-                        fakeTimer = null;
-                        if (progressListener && progressListener.remove) {
-                            progressListener.remove();
-                            progressListener = null;
-                        }
-
-                        if (!dlResult || !dlResult.path) {
-                            throw new Error("ফোনের স্টোরেজে PDF ডাউনলোড ব্যর্থ হয়েছে।");
-                        }
-
-                        const uriRes = await Filesystem.getUri({
-                            path: safePdfName,
-                            directory: 'DATA'
-                        });
+                        const uriRes = await Filesystem.getUri({ path: safePdfName, directory: 'DATA' });
                         fileUri = uriRes.uri || dlResult.path;
-
-                        savePdfMetadata({
-                            url: fullUrl,
-                            safeName: safePdfName,
-                            uri: fileUri
-                        });
-
-                        updatePdfProgressUI(idx, 100, 'সেভ সম্পন্ন! কিতাব খুলছে...');
+                        savePdfMetadata({ url: fullUrl, safeName: safePdfName, uri: fileUri });
+                        updateProg(100, 'কিতাব খুলছে...');
                     }
 
                     let pdfDoc = null;
                     if (window.Capacitor.convertFileSrc) {
-                        try {
-                            const localWebUrl = window.Capacitor.convertFileSrc(fileUri);
-                            pdfDoc = await pdfjsLib.getDocument({ url: localWebUrl }).promise;
-                        } catch (convErr) {
-                            console.warn("convertFileSrc fallback:", convErr);
-                        }
+                        try { pdfDoc = await pdfjsLib.getDocument({ url: window.Capacitor.convertFileSrc(fileUri) }).promise; } catch (e) {}
                     }
-
                     if (!pdfDoc) {
                         const saved = getSavedPdfList().find(item => item.url === fullUrl);
-                        const readRes = await Filesystem.readFile({
-                            path: saved.safeName,
-                            directory: 'DATA'
-                        });
-                        const uint8 = base64ToUint8Array(readRes.data);
-                        pdfDoc = await pdfjsLib.getDocument({ data: uint8 }).promise;
+                        const readRes = await Filesystem.readFile({ path: saved.safeName, directory: 'DATA' });
+                        pdfDoc = await pdfjsLib.getDocument({ data: base64ToUint8Array(readRes.data) }).promise;
                     }
 
                     const firstPage = await pdfDoc.getPage(1);
-                    const baseViewport = firstPage.getViewport({ scale: 1 });
-                    const containerWidth = Math.max(280, viewportEl.clientWidth - 14);
-                    const initialScale = containerWidth / baseViewport.width;
+                    const baseVp = firstPage.getViewport({ scale: 1 });
+                    const containerW = Math.max(280, viewport.clientWidth - 14);
+                    const initScale = containerW / baseVp.width;
 
-                    loadedPdfDocs[idx] = {
+                    activePdfState = {
+                        fullUrl: fullUrl,
                         doc: pdfDoc,
                         numPages: pdfDoc.numPages,
-                        scale: initialScale,
-                        fitScale: initialScale,
-                        baseWidth: baseViewport.width,
-                        baseHeight: baseViewport.height,
+                        scale: initScale,
+                        fitScale: initScale,
+                        baseWidth: baseVp.width,
+                        baseHeight: baseVp.height,
                         renderedPages: new Set(),
-                        renderingPages: new Set()
+                        renderingPages: new Set(),
+                        observer: null
                     };
 
-                    if (totalPagesEl) totalPagesEl.innerText = toBnDigits(pdfDoc.numPages);
-                    if (statusEl) statusEl.style.display = "none";
-
-                    bindPdfPinchAndPanGestures(idx);
-                    buildPdfPagePlaceholders(idx);
+                    if (totalEl) totalEl.innerText = toBnDigits(pdfDoc.numPages);
+                    statusBox.style.display = 'none';
+                    renderActivePdfPlaceholders();
                     return;
 
                 } catch (err) {
                     if (fakeTimer) clearInterval(fakeTimer);
                     if (progressListener && progressListener.remove) progressListener.remove();
-                    if (statusEl) {
-                        statusEl.style.display = "block";
-                        statusEl.innerHTML = `
-                            <div class="pdf-loader-card">
-                                <div style="color: #fca5a5; font-size: 13.5px; margin-bottom: 10px;">❌ ${err.message}</div>
-                                <button type="button" class="btn-gold" onclick="initPdfViewer(${idx}, '${pdfUrl}')">🔄 আবার চেষ্টা করুন</button>
-                            </div>
-                        `;
-                    }
+                    statusBox.style.display = 'block';
+                    statusBox.innerHTML = `<div class="pdf-loader-card"><div style="color:#fca5a5;margin-bottom:10px;">❌ ${err.message}</div><button type="button" class="btn-gold" onclick="openPdfOverlay('${pdfUrl}')">🔄 আবার চেষ্টা করুন</button></div>`;
                     return;
                 }
             }
 
-            if (totalPagesEl) totalPagesEl.innerText = 'PDF';
-            if (statusEl) {
-                statusEl.style.display = "block";
-                statusEl.innerHTML = `
-                    <div class="pdf-loader-card">
-                        <div style="font-size: 13.5px; margin-bottom: 10px;">📖 ব্রাউজারে কিতাব লোড হচ্ছে...</div>
-                        <a href="${fullUrl}" target="_blank" class="btn-gold" style="font-size: 12px; padding: 6px 12px;">📥 সরাসরি ডাউনলোড করুন</a>
-                    </div>
-                `;
-            }
-            const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(fullUrl)}`;
-            loadedPdfDocs[idx] = { isIframe: true };
-            viewportEl.innerHTML = `
-                <iframe
-                    class="pdf-iframe-viewer"
-                    src="${viewerUrl}"
-                    allowfullscreen
-                    onload="const st = document.getElementById('pdf-status-${idx}'); if(st) st.style.display='none';">
-                </iframe>
-            `;
+            // ব্রাউজার ফোলব্যাক
+            if (totalEl) totalEl.innerText = 'PDF';
+            statusBox.style.display = 'none';
+            activePdfState = { fullUrl: fullUrl, isIframe: true };
+            stage.style.width = '100%';
+            stage.style.height = '100%';
+            stage.innerHTML = `<iframe class="pdf-iframe-viewer" src="https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(fullUrl)}" allowfullscreen></iframe>`;
         }
 
-        function buildPdfPagePlaceholders(idx, afterLayoutCallback = null) {
-            const state = loadedPdfDocs[idx];
-            const viewportEl = document.getElementById(`pdf-viewport-${idx}`);
-            if (!state || !viewportEl) return;
+        function renderActivePdfPlaceholders(afterCallback = null) {
+            if (!activePdfState || activePdfState.isIframe) return;
+            const viewport = document.getElementById('pdf-scroll-viewport');
+            const stage = document.getElementById('pdf-zoom-stage');
+            if (!viewport || !stage) return;
 
-            state.renderedPages.clear();
-            state.renderingPages.clear();
+            if (activePdfState.observer) activePdfState.observer.disconnect();
+            activePdfState.renderedPages.clear();
+            activePdfState.renderingPages.clear();
 
-            const estWidth = Math.floor(state.baseWidth * state.scale);
-            const estHeight = Math.floor(state.baseHeight * state.scale);
+            const w = Math.floor(activePdfState.baseWidth * activePdfState.scale);
+            const h = Math.floor(activePdfState.baseHeight * activePdfState.scale);
 
-            let boxesHtml = `<div id="pdf-zoom-stage-${idx}" class="pdf-zoom-stage">`;
-            for (let p = 1; p <= state.numPages; p++) {
-                boxesHtml += `
-                    <div id="pdf-page-box-${idx}-${p}" class="pdf-page-canvas-box" data-page="${p}" style="width:${estWidth}px; height:${estHeight}px;">
-                        <span style="color:#666; font-size:12px;">পৃষ্ঠা ${toBnDigits(p)}...</span>
-                        <span class="pdf-page-num-tag">${toBnDigits(p)} / ${toBnDigits(state.numPages)}</span>
-                    </div>
-                `;
+            let html = '';
+            for (let p = 1; p <= activePdfState.numPages; p++) {
+                html += `<div id="ov-page-${p}" class="pdf-page-canvas-box" data-page="${p}" style="width:${w}px; height:${h}px;"><span style="color:#777;font-size:12px;">পৃষ্ঠা ${toBnDigits(p)}...</span><span class="pdf-page-num-tag">${toBnDigits(p)} / ${toBnDigits(activePdfState.numPages)}</span></div>`;
             }
-            boxesHtml += `</div>`;
-            viewportEl.innerHTML = boxesHtml;
+            stage.innerHTML = html;
 
-            if (typeof afterLayoutCallback === 'function') {
-                afterLayoutCallback();
-            }
+            if (typeof afterCallback === 'function') afterCallback();
 
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         const pageNum = parseInt(entry.target.dataset.page);
-                        renderSinglePdfPage(idx, pageNum);
-                        const pageInput = document.getElementById(`pdf-page-input-${idx}`);
-                        if (pageInput && document.activeElement !== pageInput) {
-                            pageInput.value = pageNum;
-                        }
+                        renderSingleActivePdfPage(pageNum);
+                        const pageInput = document.getElementById('active-pdf-page-input');
+                        if (pageInput && document.activeElement !== pageInput) pageInput.value = pageNum;
                     }
                 });
-            }, { root: viewportEl, rootMargin: '450px 0px' });
+            }, { root: viewport, rootMargin: '500px 0px' });
 
-            for (let p = 1; p <= state.numPages; p++) {
-                const box = document.getElementById(`pdf-page-box-${idx}-${p}`);
+            activePdfState.observer = observer;
+            for (let p = 1; p <= activePdfState.numPages; p++) {
+                const box = document.getElementById(`ov-page-${p}`);
                 if (box) observer.observe(box);
             }
 
-            const currentPage = parseInt(document.getElementById(`pdf-page-input-${idx}`)?.value) || 1;
-            renderSinglePdfPage(idx, currentPage);
-            if (currentPage + 1 <= state.numPages) renderSinglePdfPage(idx, currentPage + 1);
+            const curP = parseInt(document.getElementById('active-pdf-page-input')?.value) || 1;
+            renderSingleActivePdfPage(curP);
+            if (curP + 1 <= activePdfState.numPages) renderSingleActivePdfPage(curP + 1);
         }
 
-        async function renderSinglePdfPage(idx, pageNum) {
-            const state = loadedPdfDocs[idx];
-            if (!state || state.renderedPages.has(pageNum) || state.renderingPages.has(pageNum)) return;
-
-            const box = document.getElementById(`pdf-page-box-${idx}-${pageNum}`);
+        async function renderSingleActivePdfPage(pageNum) {
+            if (!activePdfState || activePdfState.renderedPages.has(pageNum) || activePdfState.renderingPages.has(pageNum)) return;
+            const box = document.getElementById(`ov-page-${pageNum}`);
             if (!box) return;
 
-            state.renderingPages.add(pageNum);
+            activePdfState.renderingPages.add(pageNum);
             try {
-                const page = await state.doc.getPage(pageNum);
+                const page = await activePdfState.doc.getPage(pageNum);
                 const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-                const viewport = page.getViewport({ scale: state.scale });
+                const vp = page.getViewport({ scale: activePdfState.scale });
 
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
-                canvas.width = Math.floor(viewport.width * dpr);
-                canvas.height = Math.floor(viewport.height * dpr);
-                canvas.style.width = `${Math.floor(viewport.width)}px`;
-                canvas.style.height = `${Math.floor(viewport.height)}px`;
+                canvas.width = Math.floor(vp.width * dpr);
+                canvas.height = Math.floor(vp.height * dpr);
+                canvas.style.width = `${Math.floor(vp.width)}px`;
+                canvas.style.height = `${Math.floor(vp.height)}px`;
 
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                await page.render({ canvasContext: ctx, viewport: vp }).promise;
 
-                box.style.width = `${Math.floor(viewport.width)}px`;
-                box.style.height = `${Math.floor(viewport.height)}px`;
+                box.style.width = `${Math.floor(vp.width)}px`;
+                box.style.height = `${Math.floor(vp.height)}px`;
                 box.innerHTML = '';
                 box.appendChild(canvas);
 
                 const tag = document.createElement('span');
                 tag.className = 'pdf-page-num-tag';
-                tag.innerText = `${toBnDigits(pageNum)} / ${toBnDigits(state.numPages)}`;
+                tag.innerText = `${toBnDigits(pageNum)} / ${toBnDigits(activePdfState.numPages)}`;
                 box.appendChild(tag);
 
-                state.renderedPages.add(pageNum);
-            } catch (e) {
-                console.warn(`Page ${pageNum} render error:`, e);
-            } finally {
-                state.renderingPages.delete(pageNum);
+                activePdfState.renderedPages.add(pageNum);
+            } catch (e) {} finally {
+                activePdfState.renderingPages.delete(pageNum);
             }
         }
 
-        function fitPdfToScreen(idx) {
-            const state = loadedPdfDocs[idx];
-            const viewportEl = document.getElementById(`pdf-viewport-${idx}`);
-            if (!state || state.isIframe || !viewportEl) return;
-            const containerWidth = Math.max(280, viewportEl.clientWidth - 14);
-            state.fitScale = containerWidth / state.baseWidth;
-            state.scale = state.fitScale;
-            showPdfZoomBadge(idx, 1);
-            buildPdfPagePlaceholders(idx, () => {
-                viewportEl.scrollLeft = 0;
-            });
+        function stepActivePdfZoom(delta) {
+            if (!activePdfState || activePdfState.isIframe) return;
+            const newScale = Math.min(activePdfState.fitScale * 3.5, Math.max(activePdfState.fitScale * 0.85, activePdfState.scale + delta));
+            activePdfState.scale = newScale;
+            showZoomBadge(newScale / activePdfState.fitScale);
+            renderActivePdfPlaceholders();
         }
 
-        function jumpToPdfPage(idx, pageVal) {
-            const state = loadedPdfDocs[idx];
-            if (!state || state.isIframe) return;
-            let targetPage = parseInt(pageVal);
-            if (isNaN(targetPage) || targetPage < 1) targetPage = 1;
-            if (targetPage > state.numPages) targetPage = state.numPages;
+        function fitActivePdfToScreen() {
+            if (!activePdfState || activePdfState.isIframe) return;
+            const viewport = document.getElementById('pdf-scroll-viewport');
+            if (!viewport) return;
+            const containerW = Math.max(280, viewport.clientWidth - 14);
+            activePdfState.fitScale = containerW / activePdfState.baseWidth;
+            activePdfState.scale = activePdfState.fitScale;
+            showZoomBadge(1);
+            renderActivePdfPlaceholders(() => { viewport.scrollLeft = 0; });
+        }
 
-            const box = document.getElementById(`pdf-page-box-${idx}-${targetPage}`);
+        function jumpToActivePdfPage(val) {
+            if (!activePdfState || activePdfState.isIframe) return;
+            let p = parseInt(val);
+            if (isNaN(p) || p < 1) p = 1;
+            if (p > activePdfState.numPages) p = activePdfState.numPages;
+            const box = document.getElementById(`ov-page-${p}`);
             if (box) {
-                renderSinglePdfPage(idx, targetPage);
+                renderSingleActivePdfPage(p);
                 box.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
@@ -2980,50 +2430,26 @@
         async function renderArticles(articles) {
             const container = document.getElementById('article-list');
             if (!container) return;
-
             if (!articles || articles.length === 0) {
                 container.className = 'status-box';
                 container.innerHTML = 'কোনো কিতাব বা প্রবন্ধ পাওয়া যায়নি।';
                 return;
             }
-
             container.className = '';
-
             let html = '';
             for (let idx = 0; idx < articles.length; idx++) {
                 const item = articles[idx];
                 const isPdf = (item.type === 'pdf') || (item.file && item.file.toLowerCase().endsWith('.pdf'));
 
                 if (isPdf) {
-                    const pdfUrl = item.file || '';
+                    const pdfUrl = (item.file || '').replace(/'/g, "\\'");
                     html += `
-                        <div class="item-card article-card-item" style="padding: 0; overflow: visible;">
-                            <details id="article-details-${idx}" data-idx="${idx}" data-ispdf="1" data-fileurl="${pdfUrl}" ontoggle="handleArticleToggle(this)" style="cursor: pointer;">
-                                <summary style="padding: 14px 16px; list-style: none; outline: none; user-select: none;">
-                                    <div class="item-title">📕 ${item.title || 'শিরোনামহীন কিতাব'}</div>
-                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
-                                        <span class="item-date">তারিখ: ${item.date || '—'} • PDF কিতাব</span>
-                                        <span style="font-size: 13px; font-weight: bold; color: var(--green-primary);">পড়ুন ▼</span>
-                                    </div>
-                                </summary>
-                                <div class="pdf-reader-wrapper">
-                                    <div class="pdf-minimal-bar">
-                                        <div class="pdf-page-pill">
-                                            <input type="number" id="pdf-page-input-${idx}" class="pdf-page-input" value="1" min="1" onchange="jumpToPdfPage(${idx}, this.value)">
-                                            <span>/ <b id="pdf-total-pages-${idx}">...</b></span>
-                                        </div>
-                                        <div class="pdf-min-actions">
-                                            <button type="button" class="pdf-min-btn" title="স্ক্রিন ফিট" onclick="fitPdfToScreen(${idx})">Fit</button>
-                                            <button type="button" class="pdf-min-btn rotate-mode-btn" title="আড়াআড়ি" onclick="toggleLandscapeReading(event, this)">${SVG_ROTATE_PHONE}</button>
-                                            <button type="button" class="pdf-min-btn" title="মুছুন" onclick="deleteOfflinePdf(${idx}, '${pdfUrl}')">🗑️</button>
-                                            <button type="button" class="pdf-min-btn" title="বন্ধ করুন" onclick="closeCurrentBook(${idx})" style="background: rgba(220,38,38,0.85); color: #fff;">✕</button>
-                                        </div>
-                                    </div>
-                                    <div id="pdf-zoom-badge-${idx}" class="pdf-zoom-badge">১০০%</div>
-                                    <div id="pdf-status-${idx}"></div>
-                                    <div id="pdf-viewport-${idx}" class="pdf-pages-viewport"></div>
-                                </div>
-                            </details>
+                        <div class="item-card" onclick="openPdfOverlay('${pdfUrl}')" style="cursor: pointer;">
+                            <div class="item-title">📕 ${item.title || 'শিরোনামহীন কিতাব'}</div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                <span class="item-date">তারিখ: ${item.date || '—'} • PDF কিতাব</span>
+                                <span style="font-size: 13px; font-weight: bold; color: var(--green-primary);">পড়ুন ▶</span>
+                            </div>
                         </div>
                     `;
                     continue;
@@ -3033,34 +2459,22 @@
                 if (item.file) {
                     const cacheKey = 'text_cache_' + item.file;
                     const savedText = localStorage.getItem(cacheKey);
-
                     if (savedText) textContent = savedText;
-
                     if (navigator.onLine) {
-                        const fileUrls = item.file.startsWith('http')
-                            ? [item.file]
-                            : [`${REMOTE_BASE_URL}${item.file}`, item.file];
+                        const fileUrls = item.file.startsWith('http') ? [item.file] : [`${REMOTE_BASE_URL}${item.file}`, item.file];
                         for (const fUrl of fileUrls) {
                             try {
                                 const response = await fetchWithTimeout(fUrl, 4500);
-                                if (response.ok) {
-                                    textContent = await response.text();
-                                    localStorage.setItem(cacheKey, textContent);
-                                    break;
-                                }
+                                if (response.ok) { textContent = await response.text(); localStorage.setItem(cacheKey, textContent); break; }
                             } catch (err) {}
                         }
                         if (!textContent) textContent = 'ফাইলটি পড়তে একবার ইন্টারনেট চালু করে লোড করে নিন।';
-                    } else if (!savedText) {
-                        textContent = 'ফাইলটি অফলাইনে পড়ার জন্য পূর্বে লোড করা হয়নি।';
-                    }
+                    } else if (!savedText) { textContent = 'ফাইলটি অফলাইনে পড়ার জন্য পূর্বে লোড করা হয়নি।'; }
                 }
-
-                const formattedBody = formatBookWithTOC(textContent, idx);
 
                 html += `
                     <div class="item-card article-card-item" style="padding: 0; overflow: visible;">
-                        <details id="article-details-${idx}" data-idx="${idx}" data-ispdf="0" ontoggle="handleArticleToggle(this)" style="cursor: pointer;">
+                        <details id="article-details-${idx}" data-idx="${idx}" ontoggle="handleArticleToggle(this)" style="cursor: pointer;">
                             <summary style="padding: 14px 16px; list-style: none; outline: none; user-select: none;">
                                 <div class="item-title">📜 ${item.title || 'শিরোনামহীন'}</div>
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
@@ -3068,318 +2482,133 @@
                                     <span style="font-size: 13px; font-weight: bold; color: var(--green-primary);">পড়ুন ▼</span>
                                 </div>
                             </summary>
-                            <div class="article-content-body" style="white-space: pre-wrap; font-size: ${currentArticleFontSize}px; line-height: 1.85; color: var(--text-dark); padding: 14px 16px 18px 16px; background-color: #fcfcf9; border-top: 1px dashed var(--border-subtle);">${formattedBody}</div>
+                            <div class="article-content-body" style="white-space: pre-wrap; font-size: ${currentArticleFontSize}px; line-height: 1.85; color: var(--text-dark); padding: 14px 16px 18px 16px; background-color: #fcfcf9; border-top: 1px dashed var(--border-subtle);">${formatBookWithTOC(textContent, idx)}</div>
                         </details>
                     </div>
                 `;
             }
-
             container.innerHTML = html;
             updateArticleFontSizeUI();
         }
 
-        // ৬. দৈনন্দিন ও মাসিক মুহাসাবা ট্র্যাকিং লজিক
+        // মুহাসাবা
         const MUHASABA_ITEMS = [
-            { id: 'tilawat', label: '১. কোরআন তেলাওয়াত' },
-            { id: 'daily_zikr', label: '২. দৈনন্দিন জিকির' },
-            { id: 'durood_khatam', label: '৩. দুরুদ খতম করা' },
-            { id: 'hifz', label: '৪. কোরআন মুখস্ত করা' },
-            { id: 'quran_tafseer', label: '৫. কোরআন বোঝার চেষ্টা করা' },
-            { id: 'hadith_study', label: '৬. হাদিস বোঝার চেষ্টা করা' },
+            { id: 'tilawat', label: '১. কোরআন তেলাওয়াত' }, { id: 'daily_zikr', label: '২. দৈনন্দিন জিকির' },
+            { id: 'durood_khatam', label: '৩. দুরুদ খতম করা' }, { id: 'hifz', label: '৪. কোরআন মুখস্ত করা' },
+            { id: 'quran_tafseer', label: '৫. কোরআন বোঝার চেষ্টা করা' }, { id: 'hadith_study', label: '৬. হাদিস বোঝার চেষ্টা করা' },
             { id: 'akabir_sirat', label: '৭. আকাবির বড়দের জীবনী পড়া' }
         ];
-
         function getTodayDateKey() {
             const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
-
         function formatBanglaDate(dateKey) {
             const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
             const [y, m, d] = dateKey.split('-');
             return `${toBnDigits(parseInt(d))} ${bnMonths[parseInt(m) - 1]}, ${toBnDigits(y)}`;
         }
-
-        function loadMuhasabaLogs() {
-            try {
-                return JSON.parse(localStorage.getItem('user_daily_muhasaba_logs')) || {};
-            } catch (e) {
-                return {};
-            }
-        }
-
-        function saveMuhasabaLogs(logs) {
-            localStorage.setItem('user_daily_muhasaba_logs', JSON.stringify(logs));
-        }
-
+        function loadMuhasabaLogs() { try { return JSON.parse(localStorage.getItem('user_daily_muhasaba_logs')) || {}; } catch (e) { return {}; } }
+        function saveMuhasabaLogs(logs) { localStorage.setItem('user_daily_muhasaba_logs', JSON.stringify(logs)); }
         function toggleMuhasabaItem(itemId) {
-            const todayKey = getTodayDateKey();
-            const logs = loadMuhasabaLogs();
+            const todayKey = getTodayDateKey(), logs = loadMuhasabaLogs();
             if (!logs[todayKey]) logs[todayKey] = {};
             logs[todayKey][itemId] = !logs[todayKey][itemId];
-            saveMuhasabaLogs(logs);
-            renderMuhasabaUI();
+            saveMuhasabaLogs(logs); renderMuhasabaUI();
         }
-
         function renderMuhasabaUI() {
-            const todayKey = getTodayDateKey();
-            const logs = loadMuhasabaLogs();
-            const todayData = logs[todayKey] || {};
-
+            const todayKey = getTodayDateKey(), logs = loadMuhasabaLogs(), todayData = logs[todayKey] || {};
             const dateEl = document.getElementById('muhasaba-today-date');
             if (dateEl) dateEl.innerText = formatBanglaDate(todayKey);
-
             let completedCount = 0;
-            MUHASABA_ITEMS.forEach(item => {
-                if (todayData[item.id]) completedCount++;
-            });
+            MUHASABA_ITEMS.forEach(item => { if (todayData[item.id]) completedCount++; });
             const remainingCount = MUHASABA_ITEMS.length - completedCount;
-
             const statusBanner = document.getElementById('muhasaba-status-banner');
             if (statusBanner) {
                 if (remainingCount === 0) {
-                    statusBanner.style.background = '#dcfce7';
-                    statusBanner.style.color = '#15803d';
-                    statusBanner.style.borderColor = '#15803d';
+                    statusBanner.style.background = '#dcfce7'; statusBanner.style.color = '#15803d'; statusBanner.style.borderColor = '#15803d';
                     statusBanner.innerHTML = '🎉 আলহামদুলিল্লাহ! আজকের সবগুলো আমল সম্পন্ন হয়েছে।';
                 } else {
-                    statusBanner.style.background = 'var(--green-soft)';
-                    statusBanner.style.color = 'var(--green-primary)';
-                    statusBanner.style.borderColor = 'var(--green-primary)';
+                    statusBanner.style.background = 'var(--green-soft)'; statusBanner.style.color = 'var(--green-primary)'; statusBanner.style.borderColor = 'var(--green-primary)';
                     statusBanner.innerHTML = `⏳ আজকে আমল বাকি আছে: <span style="font-size: 16px; color: #b45309;">${toBnDigits(remainingCount)}</span> টি (সম্পন্ন: ${toBnDigits(completedCount)}/${toBnDigits(MUHASABA_ITEMS.length)})`;
                 }
             }
-
             const checklistEl = document.getElementById('muhasaba-checklist');
             if (checklistEl) {
                 checklistEl.innerHTML = MUHASABA_ITEMS.map(item => {
                     const isChecked = Boolean(todayData[item.id]);
-                    return `
-                        <div class="muhasaba-item ${isChecked ? 'checked' : ''}" onclick="toggleMuhasabaItem('${item.id}')">
-                            <div class="muhasaba-checkbox">${isChecked ? '✔' : ''}</div>
-                            <div class="muhasaba-label">${item.label}</div>
-                        </div>
-                    `;
+                    return `<div class="muhasaba-item ${isChecked ? 'checked' : ''}" onclick="toggleMuhasabaItem('${item.id}')"><div class="muhasaba-checkbox">${isChecked ? '✔' : ''}</div><div class="muhasaba-label">${item.label}</div></div>`;
                 }).join('');
             }
-
             renderMonthlyMuhasabaReport(logs);
         }
-
         function renderMonthlyMuhasabaReport(logs) {
-            const reportEl = document.getElementById('monthly-muhasaba-report');
-            const subTitleEl = document.getElementById('monthly-summary-subtitle');
+            const reportEl = document.getElementById('monthly-muhasaba-report'), subTitleEl = document.getElementById('monthly-summary-subtitle');
             if (!reportEl) return;
-
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = now.getMonth();
-            const todayDate = now.getDate();
-            const monthStr = String(month + 1).padStart(2, '0');
-
-            let totalDaysChecked = 0;
-            let totalAmalDone = 0;
-            const totalPossible = todayDate * MUHASABA_ITEMS.length;
-
-            let rowsHtml = '';
+            const now = new Date(), year = now.getFullYear(), monthStr = String(now.getMonth() + 1).padStart(2, '0'), todayDate = now.getDate();
+            let totalDaysChecked = 0, totalAmalDone = 0, rowsHtml = '';
             for (let day = todayDate; day >= 1; day--) {
-                const dayStr = String(day).padStart(2, '0');
-                const dateKey = `${year}-${monthStr}-${dayStr}`;
-                const dayRecord = logs[dateKey] || {};
-
-                const doneList = [];
-                const missedList = [];
-
+                const dateKey = `${year}-${monthStr}-${String(day).padStart(2, '0')}`, dayRecord = logs[dateKey] || {};
+                const doneList = [], missedList = [];
                 MUHASABA_ITEMS.forEach(item => {
                     const cleanName = item.label.replace(/^[০-৯]+\.\s*/, '');
-                    if (dayRecord[item.id]) {
-                        doneList.push(cleanName);
-                    } else {
-                        missedList.push(cleanName);
-                    }
+                    if (dayRecord[item.id]) doneList.push(cleanName); else missedList.push(cleanName);
                 });
-
                 totalAmalDone += doneList.length;
                 if (doneList.length === MUHASABA_ITEMS.length) totalDaysChecked++;
-
                 const badgeColor = missedList.length === 0 ? '#15803d' : (doneList.length > 0 ? '#b45309' : '#dc2626');
                 const badgeBg = missedList.length === 0 ? '#dcfce7' : (doneList.length > 0 ? '#fef3c7' : '#fee2e2');
-
-                rowsHtml += `
-                    <div class="month-day-row">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                            <strong style="color: var(--green-primary);">${formatBanglaDate(dateKey)} ${day === todayDate ? '(আজ)' : ''}</strong>
-                            <span style="background: ${badgeBg}; color: ${badgeColor}; font-weight: bold; font-size: 11.5px; padding: 2px 8px; border-radius: 6px;">
-                                সম্পন্ন: ${toBnDigits(doneList.length)}/${toBnDigits(MUHASABA_ITEMS.length)}
-                            </span>
-                        </div>
-                        ${missedList.length === 0 
-                            ? `<div style="color: #15803d; font-size: 12px;">✔ সবগুলো আমল আদায় করা হয়েছে</div>`
-                            : `<div style="color: #b91c1c; font-size: 12px; line-height: 1.5;">❌ বাকি ছিল: ${missedList.join(' • ')}</div>`
-                        }
-                    </div>
-                `;
+                rowsHtml += `<div class="month-day-row"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong style="color:var(--green-primary);">${formatBanglaDate(dateKey)} ${day === todayDate ? '(আজ)' : ''}</strong><span style="background:${badgeBg};color:${badgeColor};font-weight:bold;font-size:11.5px;padding:2px 8px;border-radius:6px;">সম্পন্ন: ${toBnDigits(doneList.length)}/${toBnDigits(MUHASABA_ITEMS.length)}</span></div>${missedList.length === 0 ? `<div style="color:#15803d;font-size:12px;">✔ সবগুলো আমল আদায় করা হয়েছে</div>` : `<div style="color:#b91c1c;font-size:12px;line-height:1.5;">❌ বাকি ছিল: ${missedList.join(' • ')}</div>`}</div>`;
             }
-
-            if (subTitleEl) {
-                subTitleEl.innerText = `চলতি মাসে সম্পন্ন: ${toBnDigits(totalAmalDone)}/${toBnDigits(totalPossible)} টি আমল (পূর্ণ দিন: ${toBnDigits(totalDaysChecked)} দিন)`;
-            }
-
+            if (subTitleEl) subTitleEl.innerText = `চলতি মাসে সম্পন্ন: ${toBnDigits(totalAmalDone)}/${toBnDigits(todayDate * MUHASABA_ITEMS.length)} টি আমল (পূর্ণ দিন: ${toBnDigits(totalDaysChecked)} দিন)`;
             reportEl.innerHTML = rowsHtml;
         }
 
-        // ৭. উমরি কাজা ট্র্যাকিং লজিক
-        const WAQTS = [
-            { id: 'fajr', name: 'ফজর' },
-            { id: 'dhuhr', name: 'যোহর' },
-            { id: 'asr', name: 'আসর' },
-            { id: 'maghrib', name: 'মাগরিব' },
-            { id: 'isha', name: 'এশা' },
-            { id: 'witr', name: 'বিতর' }
-        ];
-
-        function loadQazaData() {
-            const saved = localStorage.getItem('user_umri_qaza_data');
-            if (saved) return JSON.parse(saved);
-            return { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 };
-        }
-
-        function saveQazaData(data) {
-            localStorage.setItem('user_umri_qaza_data', JSON.stringify(data));
-            renderQazaCards();
-        }
-
+        // উমরি কাজা
+        const WAQTS = [{ id: 'fajr', name: 'ফজর' }, { id: 'dhuhr', name: 'যোহর' }, { id: 'asr', name: 'আসর' }, { id: 'maghrib', name: 'মাগরিব' }, { id: 'isha', name: 'এশা' }, { id: 'witr', name: 'বিতর' }];
+        function loadQazaData() { const s = localStorage.getItem('user_umri_qaza_data'); return s ? JSON.parse(s) : { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 }; }
+        function saveQazaData(data) { localStorage.setItem('user_umri_qaza_data', JSON.stringify(data)); renderQazaCards(); }
         function saveCustomQaza() {
-            const currentData = loadQazaData();
-            const updatedData = {};
-
+            const currentData = loadQazaData(), updatedData = {};
             WAQTS.forEach(w => {
-                const inputVal = document.getElementById('input_' + w.id).value.trim();
-                if (inputVal !== "") {
-                    const parsed = parseInt(inputVal);
-                    updatedData[w.id] = (isNaN(parsed) || parsed < 0) ? 0 : parsed;
-                } else {
-                    updatedData[w.id] = currentData[w.id] || 0;
-                }
+                const v = document.getElementById('input_' + w.id).value.trim();
+                updatedData[w.id] = v !== "" ? Math.max(0, parseInt(v) || 0) : (currentData[w.id] || 0);
             });
-
             if (confirm("নতুন কাজা সংখ্যা সংরক্ষণ করতে চান?")) {
                 saveQazaData(updatedData);
-                WAQTS.forEach(w => {
-                    document.getElementById('input_' + w.id).value = '';
-                });
+                WAQTS.forEach(w => document.getElementById('input_' + w.id).value = '');
                 alert("হিসাব সংরক্ষিত হয়েছে!");
             }
         }
-
-        function decrementWaqt(waqtId) {
-            const data = loadQazaData();
-            if (data[waqtId] > 0) {
-                data[waqtId] -= 1;
-                saveQazaData(data);
-            } else {
-                alert("আলহামদুলিল্লাহ! এই ওয়াক্তের কাজা বাকি নেই।");
-            }
+        function decrementWaqt(id) { const d = loadQazaData(); if (d[id] > 0) { d[id] -= 1; saveQazaData(d); } else alert("আলহামদুলিল্লাহ! এই ওয়াক্তের কাজা বাকি নেই।"); }
+        function incrementWaqt(id) { const d = loadQazaData(); d[id] = (d[id] || 0) + 1; saveQazaData(d); }
+        function editWaqtDirectly(id, name) {
+            const d = loadQazaData(), nv = prompt(`${name} ওয়াক্তের বর্তমান কাজা সংখ্যা:`, d[id] || 0);
+            if (nv !== null) { const p = parseInt(nv.trim()); if (!isNaN(p) && p >= 0) { d[id] = p; saveQazaData(d); } else alert("সঠিক সংখ্যা লিখুন!"); }
         }
-
-        function incrementWaqt(waqtId) {
-            const data = loadQazaData();
-            data[waqtId] = (data[waqtId] || 0) + 1;
-            saveQazaData(data);
-        }
-
-        function editWaqtDirectly(waqtId, waqtName) {
-            const data = loadQazaData();
-            const currentVal = data[waqtId] || 0;
-            const newVal = prompt(`${waqtName} ওয়াক্তের বর্তমান কাজা সংখ্যা:`, currentVal);
-            
-            if (newVal !== null) {
-                const parsed = parseInt(newVal.trim());
-                if (!isNaN(parsed) && parsed >= 0) {
-                    data[waqtId] = parsed;
-                    saveQazaData(data);
-                } else {
-                    alert("সঠিক সংখ্যা লিখুন!");
-                }
-            }
-        }
-
         function renderQazaCards() {
-            const container = document.getElementById('qaza-grid');
-            const totalEl = document.getElementById('total-qaza-count');
+            const container = document.getElementById('qaza-grid'), totalEl = document.getElementById('total-qaza-count');
             if (!container) return;
-
-            const data = loadQazaData();
-            let totalCount = 0;
-
+            const data = loadQazaData(); let totalCount = 0;
             container.innerHTML = WAQTS.map(w => {
-                const count = data[w.id] || 0;
-                totalCount += count;
-                
-                return `
-                    <div class="item-card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; margin-bottom: 0;">
-                        <div>
-                            <div style="font-size: 16px; font-weight: bold; color: var(--green-primary); display: flex; align-items: center; gap: 8px;">
-                                <span>${w.name}</span>
-                                <button type="button" onclick="editWaqtDirectly('${w.id}', '${w.name}')" title="এডিট করুন" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px;">✏️</button>
-                            </div>
-                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
-                                বাকি: <span style="font-size: 15px; font-weight: bold; color: ${count === 0 ? '#15803d' : '#b45309'};">${count}</span> ওয়াক্ত
-                            </div>
-                        </div>
-                        
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <button type="button" onclick="incrementWaqt('${w.id}')" style="background: var(--green-soft); border: 1px solid var(--green-primary); color: var(--green-primary); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
-                            <button type="button" class="btn-gold" onclick="decrementWaqt('${w.id}')" style="padding: 6px 12px; font-size: 12px;">✔ আদায় (-১)</button>
-                        </div>
-                    </div>
-                `;
+                const count = data[w.id] || 0; totalCount += count;
+                return `<div class="item-card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:0;"><div><div style="font-size:16px;font-weight:bold;color:var(--green-primary);display:flex;align-items:center;gap:8px;"><span>${w.name}</span><button type="button" onclick="editWaqtDirectly('${w.id}','${w.name}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;">✏️</button></div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">বাকি: <span style="font-size:15px;font-weight:bold;color:${count === 0 ? '#15803d' : '#b45309'};">${count}</span> ওয়াক্ত</div></div><div style="display:flex;align-items:center;gap:8px;"><button type="button" onclick="incrementWaqt('${w.id}')" style="background:var(--green-soft);border:1px solid var(--green-primary);color:var(--green-primary);width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:16px;font-weight:bold;">+</button><button type="button" class="btn-gold" onclick="decrementWaqt('${w.id}')" style="padding:6px 12px;font-size:12px;">✔ আদায় (-১)</button></div></div>`;
             }).join('');
-
             if (totalEl) totalEl.innerText = totalCount;
         }
 
-        // ৮. অফলাইন-সেফ আপডেট ও সিঙ্ক
         async function manualRefresh() {
             const btn = document.getElementById('top-refresh-btn');
             if (btn) btn.classList.add('spin-icon');
-
             if (navigator.onLine) {
                 try {
-                    if ('caches' in window) {
-                        const shellCache = await caches.open(APP_SHELL_CACHE);
-                        await shellCache.addAll(['./', './index.html', './data.json']).catch(() => {});
-                    }
-                    if ('serviceWorker' in navigator) {
-                        const reg = await navigator.serviceWorker.getRegistration();
-                        if (reg) await reg.update().catch(() => {});
-                    }
+                    if ('caches' in window) { const c = await caches.open(APP_SHELL_CACHE); await c.addAll(['./', './index.html', './data.json']).catch(() => {}); }
+                    if ('serviceWorker' in navigator) { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update().catch(() => {}); }
                 } catch (e) {}
-
-                await Promise.all([
-                    fetchContent(),
-                    loadPrayerTimes(),
-                    (async () => {
-                        isAudioLoaded = false;
-                        await fetchAudiosFromArchive();
-                    })()
-                ]);
-            } else {
-                fetchContent();
-                loadPrayerTimes();
-                isAudioLoaded = false;
-                fetchAudiosFromArchive();
-            }
-
-            setTimeout(() => {
-                if (btn) btn.classList.remove('spin-icon');
-            }, 600);
+                await Promise.all([fetchContent(), loadPrayerTimes(), (async () => { isAudioLoaded = false; await fetchAudiosFromArchive(); })()]);
+            } else { fetchContent(); loadPrayerTimes(); isAudioLoaded = false; fetchAudiosFromArchive(); }
+            setTimeout(() => { if (btn) btn.classList.remove('spin-icon'); }, 600);
         }
 
-        // ইনিশিয়ালাইজেশন
         initDistrictDropdown();
         switchTab(currentActiveTab);
         fetchContent();
@@ -3388,9 +2617,7 @@
         loadPrayerTimes();
 
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
+            window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
         }
     </script>
 </body>
