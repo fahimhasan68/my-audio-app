@@ -1,4 +1,4 @@
-const CACHE_NAME = 'deeni-mehonot-live-v3';
+const CACHE_NAME = 'deeni-mehonot-live-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -33,8 +33,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = event.request.url;
-  // অডিও, রিলিজ PDF এবং প্রক্সি রিকোয়েস্ট সরাসরি ইন্টারনেটে যাবে
   if (
+    url.includes('.opus') ||
+    url.includes('.mp3') ||
+    url.includes('.m4a') ||
+    url.includes('.ogg') ||
+    url.includes('.pdf') ||
     url.includes('archive.org') ||
     url.includes('allorigins') ||
     url.includes('codetabs') ||
