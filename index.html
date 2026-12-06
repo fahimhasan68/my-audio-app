@@ -1013,8 +1013,8 @@
         const GH_REPO = "my-audio-app";
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
-        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v8";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v25";
+        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v9";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v26";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1166,9 +1166,9 @@
         }
 
         // =========================================================================
-        // ১. জিরো-র‍্যাম নেটিভ অডিও প্লেয়ার (বড় ফাইল ক্র্যাশ-মুক্ত ও স্মুথ সিকিং)
+        // ১. অ্যান্ড্রয়েড .ogg নেটিভ হার্ডওয়্যার প্লেয়ার (ক্র্যাশ-মুক্ত ও স্মুথ সিকিং)
         // =========================================================================
-        const tempStreamCacheMap = {}; // { [rawUrl]: localWebUrl }
+        const tempStreamCacheMap = {};
         let isSeekingSlider = false;
 
         function pauseOtherAudios(exceptUid) {
@@ -1200,20 +1200,18 @@
 
             if (btn) btn.innerHTML = SVG_SPINNER;
 
-            // ১. যদি ইতিমধ্যে লোকাল সোর্স বা সরাসরি স্ট্রিম রেডি থাকে -> সরাসরি প্লে
+            // ১. যদি ইতিমধ্যে লোকাল .ogg সোর্স সেট করা থাকে -> সাথে সাথে প্লে
             if (audio.getAttribute('src')) {
                 try {
                     await audio.play();
                     if (btn) btn.innerHTML = SVG_PAUSE;
                     return;
-                } catch (e) {
-                    // সরাসরি প্লে ব্যর্থ হলে নিচের নেটিভ ক্যাশ-ডাউনলোডে যাবে
-                }
+                } catch (e) {}
             }
 
             const rawUrl = audio.dataset.origUrl || '';
 
-            // ২. আগে থেকে ক্যাশ করা থাকলে সরাসরি প্লে
+            // ২. আগে থেকে ক্যাশে .ogg ফাইল তৈরি থাকলে সরাসরি প্লে
             if (tempStreamCacheMap[rawUrl]) {
                 audio.src = tempStreamCacheMap[rawUrl];
                 try {
@@ -1229,13 +1227,12 @@
                 return;
             }
 
-            // ৩. Capacitor Native Filesystem দিয়ে CORS ছাড়াই ফোনের CACHE-এ নামিয়ে সরাসরি ফাইল-পাথ থেকে প্লে
-            // এতে এক ফোঁটাও Base64/JS মেমোরি খরচ হয় না, তাই ৫০MB+ ফাইলও কখনো ক্র্যাশ করবে না!
+            // ৩. Capacitor Native Filesystem দিয়ে ফোনের CACHE-এ .ogg এক্সটেনশনে নামিয়ে হার্ডওয়্যার ডিকোডার দিয়ে প্লে
             let progListener = null;
             try {
                 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     const { Filesystem } = window.Capacitor.Plugins;
-                    const ext = rawUrl.toLowerCase().endsWith('.mp3') ? 'mp3' : 'opus';
+                    const ext = rawUrl.toLowerCase().endsWith('.mp3') ? 'mp3' : 'ogg';
                     const tempPath = `play_cache_${uid}_${Date.now()}.${ext}`;
 
                     if (box) box.style.display = "block";
@@ -1376,7 +1373,7 @@
         }
 
         // =========================================================================
-        // ২. অফলাইন ডাউনলোড (জিরো-র‍্যাম নেটিভ ডাউনলোডার)
+        // ২. অফলাইন ডাউনলোড (.ogg এক্সটেনশনে সেভ যাতে অ্যান্ড্রয়েডে সরাসরি প্লে হয়)
         // =========================================================================
         async function saveAudioInApp(url, fileName, uid) {
             if (!navigator.onLine) return alert("অডিও ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন!");
@@ -1398,7 +1395,8 @@
 
             try {
                 const isMp3 = url.toLowerCase().endsWith('.mp3');
-                const safeFileName = `deeni_audio_${uid}_${Date.now()}.${isMp3 ? 'mp3' : 'opus'}`;
+                // .opus এর বদলে .ogg নামে সেভ করলে অ্যান্ড্রয়েডের নেটিভ মিডিয়া প্লেয়ার সরাসরি চিনতে পারে
+                const safeFileName = `deeni_audio_${uid}_${Date.now()}.${isMp3 ? 'mp3' : 'ogg'}`;
 
                 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     const { Filesystem } = window.Capacitor.Plugins;
@@ -1610,7 +1608,6 @@
             const savedName = (savedItem && savedItem.safeName) ? savedItem.safeName : '';
             const isNativeApp = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
 
-            // জিরো-র‍্যাম নেটিভ URI কনভার্শন (Base64 রিড ছাড়াই সরাসরি ফাইল পাথ)
             let directSrc = '';
             if (isSaved && savedName && isNativeApp) {
                 try {
