@@ -1013,8 +1013,8 @@
         const GH_REPO = "my-audio-app";
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
-        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v9";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v26";
+        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v10";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v27";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1070,6 +1070,12 @@
             { bn: "গোপালগঞ্জ", en: "Gopalganj" }, { bn: "মাদারীপুর", en: "Madaripur" },
             { bn: "রাজবাড়ী", en: "Rajbari" }, { bn: "শরীয়তপুর", en: "Shariatpur" }
         ];
+
+        function resolveRemoteUrl(u) {
+            if (!u) return '';
+            const trimmed = String(u).trim();
+            return trimmed.startsWith('http://') || trimmed.startsWith('https://') ? trimmed : `${REMOTE_BASE_URL}${trimmed.replace(/^\/+/, '')}`;
+        }
 
         function applySocialLinks(links) {
             if (!links) return;
@@ -1166,7 +1172,7 @@
         }
 
         // =========================================================================
-        // ১. অ্যান্ড্রয়েড .ogg নেটিভ হার্ডওয়্যার প্লেয়ার (ক্র্যাশ-মুক্ত ও স্মুথ সিকিং)
+        // ১. স্মার্ট অডিও প্লেয়ার (ডাইরেক্ট স্ট্রিমিং + অফলাইন ফাইল + এরর ফোলব্যাক)
         // =========================================================================
         const tempStreamCacheMap = {};
         let isSeekingSlider = false;
@@ -1178,6 +1184,47 @@
                     otherAudio.pause();
                     const otherBtn = document.getElementById(`play-btn-${otherUid}`);
                     if (otherBtn) otherBtn.innerHTML = SVG_PLAY;
+                }
+            });
+        }
+
+        function playAudioElementSafely(audio, fallbackUrl) {
+            return new Promise((resolve, reject) => {
+                const onPlaying = () => {
+                    cleanup();
+                    resolve();
+                };
+                const onError = () => {
+                    cleanup();
+                    if (fallbackUrl && audio.src !== fallbackUrl) {
+                        audio.src = fallbackUrl;
+                        audio.load();
+                        audio.play().then(resolve).catch(reject);
+                    } else {
+                        const code = audio.error ? audio.error.code : 'unknown';
+                        reject(new Error(`MediaError code: ${code}`));
+                    }
+                };
+                const cleanup = () => {
+                    audio.removeEventListener('playing', onPlaying);
+                    audio.removeEventListener('error', onError);
+                };
+
+                audio.addEventListener('playing', onPlaying, { once: true });
+                audio.addEventListener('error', onError, { once: true });
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch((err) => {
+                        cleanup();
+                        if (fallbackUrl && audio.src !== fallbackUrl) {
+                            audio.src = fallbackUrl;
+                            audio.load();
+                            audio.play().then(resolve).catch(reject);
+                        } else {
+                            reject(err);
+                        }
+                    });
                 }
             });
         }
@@ -1200,39 +1247,48 @@
 
             if (btn) btn.innerHTML = SVG_SPINNER;
 
-            // ১. যদি ইতিমধ্যে লোকাল .ogg সোর্স সেট করা থাকে -> সাথে সাথে প্লে
-            if (audio.getAttribute('src')) {
-                try {
-                    await audio.play();
-                    if (btn) btn.innerHTML = SVG_PAUSE;
-                    return;
-                } catch (e) {}
+            const rawUrl = resolveRemoteUrl(audio.dataset.origUrl || '');
+            if (!rawUrl && !audio.getAttribute('src')) {
+                if (btn) btn.innerHTML = SVG_PLAY;
+                alert("এই অডিওটির লিংক (URL) পাওয়া যায়নি।");
+                return;
             }
 
-            const rawUrl = audio.dataset.origUrl || '';
+            // ১. যদি ইতিমধ্যে সোর্স সেট করা থাকে (যেমন অফলাইন সেভ করা ফাইল বা ব্রাউজার স্ট্রিম)
+            if (audio.getAttribute('src')) {
+                try {
+                    await playAudioElementSafely(audio, navigator.onLine ? rawUrl : '');
+                    if (btn) btn.innerHTML = SVG_PAUSE;
+                    return;
+                } catch (e) {
+                    audio.removeAttribute('src');
+                }
+            }
 
-            // ২. আগে থেকে ক্যাশে .ogg ফাইল তৈরি থাকলে সরাসরি প্লে
+            // ২. আগে থেকে ক্যাশে ডাউনলোড করা থাকলে
             if (tempStreamCacheMap[rawUrl]) {
                 audio.src = tempStreamCacheMap[rawUrl];
                 try {
-                    await audio.play();
+                    await playAudioElementSafely(audio, navigator.onLine ? rawUrl : '');
                     if (btn) btn.innerHTML = SVG_PAUSE;
                     return;
-                } catch (e) {}
+                } catch (e) {
+                    delete tempStreamCacheMap[rawUrl];
+                }
             }
 
             if (!navigator.onLine) {
                 if (btn) btn.innerHTML = SVG_PLAY;
-                alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা ডাউনলোড বাটনে চেপে সেভ করে শুনুন।");
+                alert("আপনি অফলাইনে আছেন। ইন্টারনেট চালু করুন অথবা আগে থেকে ডাউনলোড করা বয়ান শুনুন।");
                 return;
             }
 
-            // ৩. Capacitor Native Filesystem দিয়ে ফোনের CACHE-এ .ogg এক্সটেনশনে নামিয়ে হার্ডওয়্যার ডিকোডার দিয়ে প্লে
+            // ৩. Capacitor অ্যাপে প্রথমে ফোনের CACHE-এ নামিয়ে প্লে, ব্যর্থ হলে ডাইরেক্ট স্ট্রিম
             let progListener = null;
             try {
                 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     const { Filesystem } = window.Capacitor.Plugins;
-                    const ext = rawUrl.toLowerCase().endsWith('.mp3') ? 'mp3' : 'ogg';
+                    const ext = rawUrl.toLowerCase().includes('.mp3') ? 'mp3' : 'ogg';
                     const tempPath = `play_cache_${uid}_${Date.now()}.${ext}`;
 
                     if (box) box.style.display = "block";
@@ -1272,23 +1328,23 @@
                         tempStreamCacheMap[rawUrl] = playableSrc;
                         audio.src = playableSrc;
                         audio.load();
-                        await audio.play();
+                        await playAudioElementSafely(audio, rawUrl);
                         if (btn) btn.innerHTML = SVG_PAUSE;
                         return;
                     }
                 }
 
-                // ৪. পিসি/মোবাইল ব্রাউজার ফোলব্যাক
+                // ৪. সরাসরি HTTPS স্ট্রিম ফোলব্যাক
                 audio.src = rawUrl;
                 audio.load();
-                await audio.play();
+                await playAudioElementSafely(audio, '');
                 if (btn) btn.innerHTML = SVG_PAUSE;
 
             } catch (err) {
                 if (progListener && progListener.remove) progListener.remove();
                 if (box) box.style.display = "none";
                 if (btn) btn.innerHTML = SVG_PLAY;
-                alert("অডিওটি লোড করা যাচ্ছে না। আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+                alert(`অডিও প্লে হচ্ছে না।\nকারণ: ${err.message || 'Unknown error'}\nলিংক: ${rawUrl}`);
             }
         }
 
@@ -1378,6 +1434,7 @@
         async function saveAudioInApp(url, fileName, uid) {
             if (!navigator.onLine) return alert("অডিও ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন!");
 
+            const resolvedUrl = resolveRemoteUrl(url);
             const btn = document.getElementById(`dl-btn-${uid}`);
             const box = document.getElementById(`dl-box-${uid}`);
             const fill = document.getElementById(`dl-fill-${uid}`);
@@ -1394,8 +1451,7 @@
             let progListener = null;
 
             try {
-                const isMp3 = url.toLowerCase().endsWith('.mp3');
-                // .opus এর বদলে .ogg নামে সেভ করলে অ্যান্ড্রয়েডের নেটিভ মিডিয়া প্লেয়ার সরাসরি চিনতে পারে
+                const isMp3 = resolvedUrl.toLowerCase().includes('.mp3');
                 const safeFileName = `deeni_audio_${uid}_${Date.now()}.${isMp3 ? 'mp3' : 'ogg'}`;
 
                 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
@@ -1417,7 +1473,7 @@
                     }
 
                     const dlResult = await Filesystem.downloadFile({
-                        url: url,
+                        url: resolvedUrl,
                         path: safeFileName,
                         directory: 'DATA',
                         progress: true
@@ -1426,7 +1482,7 @@
                     if (progListener && progListener.remove) { progListener.remove(); progListener = null; }
 
                     if (dlResult && dlResult.path) {
-                        saveAudioMetadata({ name: fileName, url: url, safeName: safeFileName, localUri: dlResult.path });
+                        saveAudioMetadata({ name: fileName, url: resolvedUrl, safeName: safeFileName, localUri: dlResult.path });
                         fill.style.width = "100%";
                         text.style.color = "#15803d";
                         text.innerText = "✅ সেভ সম্পন্ন!";
@@ -1435,12 +1491,13 @@
                     }
                 }
 
-                const response = await fetch(url);
+                const response = await fetch(resolvedUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const blob = await response.blob();
                 const cache = await caches.open(AUDIO_CACHE_NAME);
-                await cache.put(url, new Response(blob));
+                await cache.put(resolvedUrl, new Response(blob));
 
-                saveAudioMetadata({ name: fileName, url: url });
+                saveAudioMetadata({ name: fileName, url: resolvedUrl });
                 fill.style.width = "100%";
                 text.style.color = "#15803d";
                 text.innerText = "✅ সেভ সম্পন্ন!";
@@ -1465,7 +1522,7 @@
             if (savedItem && savedItem.safeName && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                 try { await window.Capacitor.Plugins.Filesystem.deleteFile({ path: savedItem.safeName, directory: 'DATA' }); } catch (e) {}
             }
-            try { const cache = await caches.open(AUDIO_CACHE_NAME); await cache.delete(url); } catch (e) {}
+            try { const cache = await caches.open(AUDIO_CACHE_NAME); await cache.delete(resolveRemoteUrl(url)); } catch (e) {}
             removeAudioMetadata(fileName);
             isAudioLoaded = false;
             fetchAudiosFromArchive();
@@ -1516,7 +1573,7 @@
             currentSlideIdx = 0;
             totalSlidesCount = notices.length;
             track.innerHTML = notices.map((item, idx) => item.image
-                ? `<div class="notice-slide" onclick="showBannerDetail(${idx})"><img src="${item.image.startsWith('http') ? item.image : REMOTE_BASE_URL + item.image}" alt="${item.title || 'নোটিশ'}" class="notice-slide-img"></div>`
+                ? `<div class="notice-slide" onclick="showBannerDetail(${idx})"><img src="${resolveRemoteUrl(item.image)}" alt="${item.title || 'নোটিশ'}" class="notice-slide-img"></div>`
                 : `<div class="notice-slide" onclick="showBannerDetail(${idx})"><div class="notice-slide-text-card"><span class="notice-slide-badge">📌 ${item.priority || 'জরুরি নোটিশ'} (${toBnDigits(idx + 1)}/${toBnDigits(notices.length)})</span><div class="notice-slide-title">${item.title || ''}</div>${item.content ? `<div class="notice-slide-desc">${item.content}</div>` : ''}</div></div>`
             ).join('');
             updateSliderPosition();
@@ -1588,8 +1645,16 @@
 
             if (data.social_links) applySocialLinks(data.social_links);
 
-            const audioFiles = (data.audios || []).map(item => ({ name: item.title, fileName: item.fileName, url: item.url }));
-            const oldAudioFiles = (data.old_audios || []).map(item => ({ name: item.title, fileName: item.fileName, url: item.url }));
+            const audioFiles = (data.audios || []).map(item => ({
+                name: item.title,
+                fileName: item.fileName,
+                url: resolveRemoteUrl(item.url || item.fileName)
+            }));
+            const oldAudioFiles = (data.old_audios || []).map(item => ({
+                name: item.title,
+                fileName: item.fileName,
+                url: resolveRemoteUrl(item.url || item.fileName)
+            }));
 
             localStorage.setItem('user_cached_archive_files', JSON.stringify(audioFiles));
             localStorage.setItem('user_cached_old_archive_files', JSON.stringify(oldAudioFiles));
@@ -1603,8 +1668,8 @@
         async function buildSingleAudioCardHtml(file, uid, savedList) {
             const displayTitle = file.name.replace(/\.(opus|mp3|m4a|ogg)$/i, '');
             const savedItem = savedList.find(item => item.name === file.name);
-            const fileUrl = file.url || (savedItem && savedItem.url) || '';
-            const isSaved = Boolean(savedItem);
+            const fileUrl = resolveRemoteUrl(file.url || (savedItem && savedItem.url) || file.fileName || '');
+            let isSaved = Boolean(savedItem);
             const savedName = (savedItem && savedItem.safeName) ? savedItem.safeName : '';
             const isNativeApp = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
 
@@ -1615,16 +1680,19 @@
                     if (uriRes && uriRes.uri) {
                         directSrc = window.Capacitor.convertFileSrc ? window.Capacitor.convertFileSrc(uriRes.uri) : uriRes.uri;
                     }
-                } catch (e) {}
+                } catch (e) {
+                    isSaved = false;
+                }
             } else if (!isNativeApp) {
                 directSrc = fileUrl;
             }
 
             const safeTitleArg = file.name.replace(/'/g, "\\'");
+            const safeUrlArg = fileUrl.replace(/'/g, "\\'");
             const rightSlotControls = isSaved
                 ? `<span class="btn-minimal-icon" title="অফলাইনে সেভ করা আছে" style="cursor: default;">${SVG_CHECK}</span>
-                   <button type="button" class="btn-minimal-icon" title="মুছে ফেলুন" onclick="deleteOfflineAudio('${fileUrl}', '${safeTitleArg}', '${uid}')">${SVG_TRASH}</button>`
-                : `<button type="button" class="btn-minimal-icon" id="dl-btn-${uid}" title="অফলাইনে ডাউনলোড করুন" onclick="saveAudioInApp('${fileUrl}', '${safeTitleArg}', '${uid}')">${SVG_DOWNLOAD}</button>`;
+                   <button type="button" class="btn-minimal-icon" title="মুছে ফেলুন" onclick="deleteOfflineAudio('${safeUrlArg}', '${safeTitleArg}', '${uid}')">${SVG_TRASH}</button>`
+                : `<button type="button" class="btn-minimal-icon" id="dl-btn-${uid}" title="অফলাইনে ডাউনলোড করুন" onclick="saveAudioInApp('${safeUrlArg}', '${safeTitleArg}', '${uid}')">${SVG_DOWNLOAD}</button>`;
 
             return `
                 <div class="item-card">
@@ -1709,7 +1777,7 @@
         }
 
         async function downloadAndOpenPdf(idx, pdfUrl, title) {
-            const fullUrl = pdfUrl.startsWith('http') ? pdfUrl : `${REMOTE_BASE_URL}${pdfUrl}`;
+            const fullUrl = resolveRemoteUrl(pdfUrl);
             const box = document.getElementById(`pdf-dl-box-${idx}`);
             const fill = document.getElementById(`pdf-dl-fill-${idx}`);
             const text = document.getElementById(`pdf-dl-text-${idx}`);
@@ -2019,7 +2087,7 @@
 
                 if (isPdf) {
                     const pdfUrl = (item.file || '').replace(/'/g, "\\'");
-                    const fullUrl = item.file && item.file.startsWith('http') ? item.file : `${REMOTE_BASE_URL}${item.file || ''}`;
+                    const fullUrl = resolveRemoteUrl(item.file || '');
                     const safeTitle = (item.title || 'কিতাব').replace(/'/g, "\\'");
                     const isAlreadySaved = Boolean(savedKitabs[fullUrl]);
 
