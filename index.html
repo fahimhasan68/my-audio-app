@@ -308,6 +308,19 @@
             background: transparent;
         }
 
+        .item-title-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .item-title-row .item-title {
+            flex: 1;
+            min-width: 0;
+        }
+
         .item-title {
             font-size: 17px;
             font-weight: bold;
@@ -316,6 +329,28 @@
             width: 100%;
             text-align: left;
             word-break: break-word;
+        }
+
+        .btn-drive-download {
+            background: linear-gradient(135deg, var(--green-primary) 0%, var(--green-dark) 100%);
+            color: var(--gold-text);
+            border: 1px solid var(--gold-main);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .btn-drive-download:active {
+            background: var(--gold-main);
+            color: var(--green-dark);
         }
 
         .item-date {
@@ -1016,7 +1051,7 @@
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
         const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v11";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v35";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v36";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1036,7 +1071,7 @@
         const SVG_PAUSE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
         const SVG_SEEK_BACK = `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>`;
         const SVG_SEEK_FWD = `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>`;
-        const SVG_DOWNLOAD = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+        const SVG_DOWNLOAD = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
         const SVG_SPINNER = `<svg class="spin-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
         const SVG_TRASH = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
         const SVG_ROTATE_PHONE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16.47 2.53a9 9 0 0 1 5 5"/><polyline points="21 3 21.5 7.5 17 7"/><path d="M7.53 21.47a9 9 0 0 1-5-5"/><polyline points="3 21 2.5 16.5 7 17"/><rect x="7" y="5" width="10" height="14" rx="2" transform="rotate(-35 12 12)"/></svg>`;
@@ -1630,6 +1665,32 @@
             }
         }
 
+        function getDriveViewUrl(rawInput) {
+            if (!rawInput) return "";
+            const str = String(rawInput).trim();
+            const match = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://drive.google.com/file/d/${match[1]}/view?usp=sharing`;
+            }
+            const queryMatch = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (queryMatch && queryMatch[1]) {
+                return `https://drive.google.com/file/d/${queryMatch[1]}/view?usp=sharing`;
+            }
+            if (/^[a-zA-Z0-9_-]{15,}$/.test(str)) {
+                return `https://drive.google.com/file/d/${str}/view?usp=sharing`;
+            }
+            return str;
+        }
+
+        function openDriveDownloadPage(event, driveUrl) {
+            if (event) event.stopPropagation();
+            if (!driveUrl) {
+                alert("Drive লিংক পাওয়া যায়নি।");
+                return;
+            }
+            window.open(driveUrl, "_blank", "noopener,noreferrer");
+        }
+
         function initDistrictDropdown() {
             const selectEl = document.getElementById('district-select');
             if (!selectEl) return;
@@ -1718,7 +1779,6 @@
             }
         }
 
-        // শুধু .txt প্রবন্ধ লোড ও রেন্ডার
         async function fetchContent() {
             const cachedSiteData = localStorage.getItem('user_cached_site_data');
             let hasCache = false;
@@ -1853,21 +1913,46 @@
             const container = document.getElementById('article-list');
             if (!container) return;
 
-            const txtArticles = (articles || []).filter(item => {
-                const isPdf = (item && item.type === 'pdf') || (item && item.file && item.file.toLowerCase().endsWith('.pdf'));
-                return !isPdf;
+            const filteredArticles = (articles || []).filter(item => {
+                if (!item) return false;
+                const isLocalPdf = (item.type === 'pdf') || (item.file && !item.drive_url && !String(item.file).includes('drive.google.com') && String(item.file).toLowerCase().endsWith('.pdf'));
+                return !isLocalPdf;
             });
 
-            if (txtArticles.length === 0) {
+            if (filteredArticles.length === 0) {
                 container.className = 'status-box';
-                container.innerHTML = 'কোনো প্রবন্ধ পাওয়া যায়নি।';
+                container.innerHTML = 'কোনো প্রবন্ধ বা কিতাব পাওয়া যায়নি।';
                 return;
             }
             container.className = '';
             let html = '';
 
-            for (let idx = 0; idx < txtArticles.length; idx++) {
-                const item = txtArticles[idx];
+            for (let idx = 0; idx < filteredArticles.length; idx++) {
+                const item = filteredArticles[idx];
+                const rawDriveSource = item.drive_url || item.file || "";
+                const isDriveItem = item.type === 'drive_pdf' || Boolean(item.drive_url) || String(rawDriveSource).includes('drive.google.com');
+
+                if (isDriveItem) {
+                    const drivePageUrl = getDriveViewUrl(rawDriveSource);
+                    const safeDriveUrl = drivePageUrl.replace(/'/g, "\\'");
+
+                    html += `
+                        <div class="item-card">
+                            <div class="item-title-row">
+                                <div class="item-title">📕 ${item.title || 'শিরোনামহীন কিতাব'}</div>
+                                <button type="button" class="btn-drive-download" onclick="openDriveDownloadPage(event, '${safeDriveUrl}')">
+                                    ${SVG_DOWNLOAD}
+                                    <span>ডাউনলোড</span>
+                                </button>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                <span class="item-date">তারিখ: ${item.date || '—'} • Google Drive</span>
+                            </div>
+                        </div>
+                    `;
+                    continue;
+                }
+
                 let textContent = item.content || '';
                 if (item.file) {
                     const cacheKey = 'text_cache_' + item.file;
