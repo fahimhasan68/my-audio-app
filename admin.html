@@ -80,7 +80,7 @@
         .type-badge {
             font-size: 10.5px; font-weight: bold; padding: 1px 6px; border-radius: 4px; margin-left: 5px;
         }
-        .badge-pdf { background: #fee2e2; color: #b91c1c; }
+        .badge-drive { background: #fef3c7; color: #92400e; }
         .badge-txt { background: #e7efe9; color: #164431; }
     </style>
 </head>
@@ -98,7 +98,7 @@
         <label>GitHub Personal Access Token (PAT):</label>
         <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
         
-        <label>GitHub Release Tag নাম (যে রিলিজে অডিও ও PDF ফাইলগুলো রাখবেন):</label>
+        <label>GitHub Release Tag নাম (অডিও ফাইলের জন্য):</label>
         <input type="text" id="release-tag" value="v4.0" placeholder="যেমন: v4.0">
         
         <button class="btn" onclick="saveSettings()">💾 সেটিংস সেভ করুন</button>
@@ -179,32 +179,32 @@
         </div>
     </div>
 
-    <!-- ৫. কিতাব (.pdf - GitHub Releases) ও প্রবন্ধ (.txt) আপলোড -->
+    <!-- ৫. Google Drive PDF কিতাব ও প্রবন্ধ (.txt) যুক্তকরণ -->
     <div class="card" style="border-top: 3px solid var(--gold-main);">
-        <h2>📖 ৫. নতুন কিতাব (.pdf) বা প্রবন্ধ (.txt) আপলোড</h2>
+        <h2>📖 ৫. Drive PDF কিতাব বা প্রবন্ধ (.txt) যুক্ত করুন</h2>
         <label>কিতাব বা প্রবন্ধের বাংলা শিরোনাম:</label>
         <input type="text" id="article-title" placeholder="যেমন: মা'আরিফুল হাদীস ১ম খণ্ড">
 
-        <label>ফাইল সিলেক্ট করুন (.pdf অথবা .txt):</label>
-        <input type="file" id="article-file" accept=".pdf,.txt,application/pdf,text/plain" onchange="handleArticleFileSelect()">
+        <label>ধরন নির্বাচন করুন:</label>
+        <select id="content-entry-type" onchange="toggleContentEntryType()" style="font-weight: bold; color: var(--green-primary);">
+            <option value="drive_pdf">📕 Google Drive PDF কিতাব (লিংক / File ID)</option>
+            <option value="txt">📜 প্রবন্ধ (.txt ফাইল আপলোড)</option>
+        </select>
 
-        <!-- PDF সিলেক্ট করলে অটো-রিনেম ও রিলিজ নির্দেশনা দেখাবে -->
-        <div id="pdf-release-box" style="display: none; background: #fefce8; border: 1px solid #facc15; padding: 12px; border-radius: 8px; margin-bottom: 12px;">
-            <span class="step-badge">PDF আপলোড পদ্ধতি (CORS নিরাপদ)</span>
-            <p style="font-size: 12.5px; color: #163024; margin-bottom: 8px; line-height: 1.55;">
-                ব্রাউজার থেকে সরাসরি GitHub Releases-এ ফাইল আপলোড ব্লক থাকে। তাই নিচের বাটনে চেপে ইংরেজি নামের PDF ফাইলটি ডাউনলোড করে 
-                <a href="https://github.com/fahimhasan68/my-audio-app/releases" target="_blank" style="color: var(--green-primary); font-weight: bold; text-decoration: underline;">GitHub Releases (<span class="tag-preview-text">v4.0</span>)</a> 
-                পেজে ড্রপ করে সেভ করুন, তারপর নিচের পাবলিশ বাটনে চাপুন:
+        <div id="drive-pdf-input-group">
+            <label>Google Drive শেয়ার লিংক বা File ID:</label>
+            <input type="text" id="drive-pdf-link" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing অথবা FILE_ID">
+            <p style="font-size: 12px; color: #526b5e; margin-top: -6px; margin-bottom: 12px; line-height: 1.45;">
+                Drive ফাইলের General access অবশ্যই <strong>Anyone with the link (Viewer)</strong> রাখুন।
             </p>
-            <div style="font-size: 12px; margin-bottom: 8px; color: #526b5e;">
-                রিনেম করা ফাইলের নাম: <code id="pdf-renamed-preview" style="background:#fff; padding:2px 6px; border:1px solid #ddd; border-radius:4px; font-weight:bold;"></code>
-            </div>
-            <button type="button" class="btn-secondary" onclick="downloadRenamedPdf()">
-                📥 রিনেম করা PDF ফাইলটি ডাউনলোড করুন
-            </button>
         </div>
 
-        <button class="btn" id="article-upload-btn" onclick="uploadArticleOrPdf()">🚀 কিতাব / প্রবন্ধ পাবলিশ করুন</button>
+        <div id="txt-file-input-group" style="display: none;">
+            <label>প্রবন্ধের .txt ফাইল সিলেক্ট করুন:</label>
+            <input type="file" id="article-file" accept=".txt,text/plain" onchange="handleTxtFileSelect()">
+        </div>
+
+        <button class="btn" id="article-upload-btn" onclick="publishContentEntry()">🚀 পাবলিশ করুন</button>
         <div id="article-status" class="status-msg"></div>
 
         <div style="margin-top: 14px; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
@@ -230,7 +230,6 @@
     const REPO = "my-audio-app";
     const DATA_FILE = "data.json";
     let preparedBatch = [];
-    let preparedPdfInfo = null;
 
     window.onload = () => {
         const savedToken = localStorage.getItem("dm_gh_token") || "";
@@ -238,11 +237,42 @@
         document.getElementById("gh-token").value = savedToken;
         document.getElementById("release-tag").value = savedTag;
         updateTagPreviews(savedTag);
+        toggleContentEntryType();
         if (savedToken) loadAllData();
     };
 
     function updateTagPreviews(tag) {
         document.querySelectorAll(".tag-preview-text").forEach(el => el.innerText = tag);
+    }
+
+    function toggleContentEntryType() {
+        const entryType = document.getElementById("content-entry-type").value;
+        const driveGroup = document.getElementById("drive-pdf-input-group");
+        const txtGroup = document.getElementById("txt-file-input-group");
+        if (entryType === "drive_pdf") {
+            driveGroup.style.display = "block";
+            txtGroup.style.display = "none";
+        } else {
+            driveGroup.style.display = "none";
+            txtGroup.style.display = "block";
+        }
+    }
+
+    function normalizeDriveUrl(rawInput) {
+        if (!rawInput) return "";
+        const str = String(rawInput).trim();
+        const dMatch = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (dMatch && dMatch[1]) {
+            return `https://drive.google.com/file/d/${dMatch[1]}/view?usp=sharing`;
+        }
+        const idMatch = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (idMatch && idMatch[1]) {
+            return `https://drive.google.com/file/d/${idMatch[1]}/view?usp=sharing`;
+        }
+        if (/^[a-zA-Z0-9_-]{15,}$/.test(str)) {
+            return `https://drive.google.com/file/d/${str}/view?usp=sharing`;
+        }
+        return str;
     }
 
     function saveSettings() {
@@ -254,7 +284,6 @@
         showMsg("settings-status", "✅ সেটিংস সংরক্ষিত হয়েছে!");
         loadAllData();
         if (preparedBatch.length > 0) prepareBatchFiles();
-        if (preparedPdfInfo) handleArticleFileSelect();
     }
 
     function showMsg(elId, msg, isError = false) {
@@ -340,15 +369,16 @@
                 articleListEl.innerHTML = "কোনো কিতাব বা প্রবন্ধ নেই।";
             } else {
                 articleListEl.innerHTML = content.articles.map((a, idx) => {
-                    const isPdf = (a.type === 'pdf') || (a.file && a.file.toLowerCase().endsWith('.pdf'));
-                    const badge = isPdf
-                        ? `<span class="type-badge badge-pdf">PDF (Release)</span>`
+                    const isDrive = a.type === 'drive_pdf' || Boolean(a.drive_url) || String(a.file || '').includes('drive.google.com');
+                    const badge = isDrive
+                        ? `<span class="type-badge badge-drive">Drive PDF</span>`
                         : `<span class="type-badge badge-txt">TXT</span>`;
+                    const refText = a.drive_url || a.file || "";
                     return `
                         <div class="item-row">
                             <div>
-                                <div style="font-weight: bold; color: var(--green-primary);">${isPdf ? '📕' : '📜'} ${a.title} ${badge}</div>
-                                <div style="font-size: 11px; color: #666; word-break: break-all;">ফাইল: ${a.file} | তারিখ: ${a.date}</div>
+                                <div style="font-weight: bold; color: var(--green-primary);">${isDrive ? '📕' : '📜'} ${a.title} ${badge}</div>
+                                <div style="font-size: 11px; color: #666; word-break: break-all;">${refText} | তারিখ: ${a.date}</div>
                             </div>
                             <button class="btn-danger" onclick="deleteArticle(${idx})">মুছুন</button>
                         </div>
@@ -574,50 +604,12 @@
         }
     }
 
-    // PDF সিলেক্ট করলে অটো-রিনেম প্রস্তুত করা
-    function handleArticleFileSelect() {
+    function handleTxtFileSelect() {
         const fileInput = document.getElementById("article-file");
-        const pdfBox = document.getElementById("pdf-release-box");
         const titleInput = document.getElementById("article-title");
-        const tag = document.getElementById("release-tag").value.trim() || "v4.0";
-
-        if (!fileInput.files || fileInput.files.length === 0) {
-            pdfBox.style.display = "none";
-            preparedPdfInfo = null;
-            return;
+        if (fileInput.files && fileInput.files.length > 0 && !titleInput.value.trim()) {
+            titleInput.value = fileInput.files[0].name.replace(/\.[^/.]+$/, "").trim();
         }
-
-        const file = fileInput.files[0];
-        const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
-
-        if (!titleInput.value.trim()) {
-            titleInput.value = file.name.replace(/\.[^/.]+$/, "").trim();
-        }
-
-        if (isPdf) {
-            const safePdfName = `kitab_${Date.now()}.pdf`;
-            const releaseUrl = `https://github.com/${OWNER}/${REPO}/releases/download/${encodeURIComponent(tag)}/${safePdfName}`;
-            preparedPdfInfo = {
-                file: file,
-                enFileName: safePdfName,
-                url: releaseUrl
-            };
-            document.getElementById("pdf-renamed-preview").innerText = safePdfName;
-            pdfBox.style.display = "block";
-        } else {
-            preparedPdfInfo = null;
-            pdfBox.style.display = "none";
-        }
-    }
-
-    function downloadRenamedPdf() {
-        if (!preparedPdfInfo) return;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(preparedPdfInfo.file);
-        a.download = preparedPdfInfo.enFileName;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showMsg("article-status", `✅ "${preparedPdfInfo.enFileName}" ডাউনলোড হয়েছে! এখন ফাইলটি GitHub Releases-এ আপলোড করে সেভ করুন, তারপর নিচের পাবলিশ বাটনে চাপুন।`);
     }
 
     function readFileAsText(file) {
@@ -629,38 +621,42 @@
         });
     }
 
-    async function uploadArticleOrPdf() {
+    async function publishContentEntry() {
         const token = document.getElementById("gh-token").value.trim();
         const title = document.getElementById("article-title").value.trim();
-        const fileInput = document.getElementById("article-file");
+        const entryType = document.getElementById("content-entry-type").value;
 
         if (!token) return alert("প্রথমে GitHub টোকেন দিয়ে সেভ করুন!");
         if (!title) return alert("কিতাব বা প্রবন্ধের বাংলা শিরোনাম লিখুন!");
-        if (!fileInput.files || fileInput.files.length === 0) return alert("একটি .pdf অথবা .txt ফাইল সিলেক্ট করুন!");
 
-        const file = fileInput.files[0];
-        const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
         const btn = document.getElementById("article-upload-btn");
         btn.disabled = true;
 
         try {
-            if (isPdf) {
-                if (!preparedPdfInfo) handleArticleFileSelect();
-                showMsg("article-status", "⏳ data.json-এ PDF কিতাবের লিংক যুক্ত হচ্ছে...");
-                const { sha, content } = await getDataJson(token);
+            if (entryType === "drive_pdf") {
+                const rawDriveInput = document.getElementById("drive-pdf-link").value.trim();
+                if (!rawDriveInput) return alert("Google Drive PDF লিংক বা File ID লিখুন!");
 
+                const normalizedUrl = normalizeDriveUrl(rawDriveInput);
+                showMsg("article-status", "⏳ data.json-এ Drive PDF কিতাব যুক্ত হচ্ছে...");
+
+                const { sha, content } = await getDataJson(token);
                 content.articles.unshift({
                     title: title,
                     date: new Date().toLocaleDateString('bn-BD'),
-                    file: preparedPdfInfo.url,
-                    type: "pdf"
+                    type: "drive_pdf",
+                    drive_url: normalizedUrl,
+                    file: normalizedUrl
                 });
 
-                await updateDataJson(token, sha, content, `Publish PDF kitab: ${title}`);
-                showMsg("article-status", "🎉 আলহামদুলিল্লাহ! PDF কিতাবটি সফলভাবে পাবলিশ হয়েছে! (নিশ্চিত করুন যে রিনেম করা ফাইলটি GitHub Releases-এ আপলোড করা হয়েছে)");
-                preparedPdfInfo = null;
-                document.getElementById("pdf-release-box").style.display = "none";
+                await updateDataJson(token, sha, content, `Publish Drive PDF kitab: ${title}`);
+                showMsg("article-status", "🎉 Drive PDF কিতাব সফলভাবে পাবলিশ হয়েছে!");
+                document.getElementById("drive-pdf-link").value = "";
             } else {
+                const fileInput = document.getElementById("article-file");
+                if (!fileInput.files || fileInput.files.length === 0) return alert("একটি .txt ফাইল সিলেক্ট করুন!");
+
+                const file = fileInput.files[0];
                 const safeTxtName = `article_${Date.now()}.txt`;
                 showMsg("article-status", "⏳ প্রবন্ধ (.txt) আপলোড ও পাবলিশ হচ্ছে...");
                 const rawText = await readFileAsText(file);
@@ -690,10 +686,10 @@
 
                 await updateDataJson(token, sha, content, `Publish article: ${title}`);
                 showMsg("article-status", "🎉 প্রবন্ধ সফলভাবে পাবলিশ হয়েছে!");
+                fileInput.value = "";
             }
 
             document.getElementById("article-title").value = "";
-            fileInput.value = "";
             loadAllData();
         } catch (err) {
             showMsg("article-status", "❌ ত্রুটি: " + err.message, true);
