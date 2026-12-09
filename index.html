@@ -495,7 +495,6 @@
             cursor: pointer;
         }
 
-        /* মিনিমালিস্ট মিডিয়া প্লেয়ার */
         .minimal-player {
             margin-top: 14px;
             padding: 4px 2px 2px 2px;
@@ -915,7 +914,7 @@
                     <button type="button" class="font-btn" onclick="changeArticleFontSize(1)">A+</button>
                 </div>
             </div>
-            <div id="article-list" class="status-box">ডাটা লোড হচ্ছে...</div>
+            <div id="article-list" class="status-box">প্রবন্ধ লোড হচ্ছে...</div>
         </section>
 
         <section id="tab-prayer" class="tab-section">
@@ -1017,7 +1016,7 @@
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
         const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v11";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v34";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v35";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1171,9 +1170,6 @@
             return toBnDigits(`${mins}:${secs < 10 ? '0' + secs : secs}`);
         }
 
-        // =========================================================================
-        // ১. ডিরেক্ট স্ট্রিমিং ও অফলাইন সেভ প্লেয়ার
-        // =========================================================================
         function releaseActiveBlob() {
             if (activeBlobUrl) {
                 try { URL.revokeObjectURL(activeBlobUrl); } catch (e) {}
@@ -1343,9 +1339,6 @@
             }
         }
 
-        // =========================================================================
-        // ২. অফলাইন অডিও ডাউনলোড
-        // =========================================================================
         async function saveAudioInApp(url, fileName, uid) {
             if (!navigator.onLine) return alert("ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন।");
 
@@ -1441,7 +1434,6 @@
             fetchAudiosFromArchive();
         }
 
-        // নোটিশ স্লাইডশো
         function startNoticeAutoSlide() {
             if (sliderInterval) { clearInterval(sliderInterval); sliderInterval = null; }
             if (totalSlidesCount > 1) {
@@ -1510,7 +1502,6 @@
             if (item && (item.title || item.content)) alert(`📌 ${item.title || 'নোটিশ'}\n\n${item.content || ''}`);
         }
 
-        // অনলাইন ও অফলাইন অডিও তালিকা লোড
         async function fetchAudiosFromArchive() {
             const container = document.getElementById('audio-list');
             const oldDropdownWrapper = document.getElementById('old-audio-dropdown-wrapper');
@@ -1639,119 +1630,6 @@
             }
         }
 
-        // PDF ডাউনলোড হয়ে Open With পপআপ ও সরাসরি লিংক
-        function getSavedKitabList() {
-            try { return JSON.parse(localStorage.getItem('user_kitab_external_pdfs_v1')) || {}; }
-            catch (e) { return {}; }
-        }
-        function saveKitabMetadata(url, info) {
-            const map = getSavedKitabList();
-            map[url] = info;
-            localStorage.setItem('user_kitab_external_pdfs_v1', JSON.stringify(map));
-        }
-
-        async function openExternalPdfFile(fileUri, fallbackUrl, title) {
-            if (window.Capacitor && window.Capacitor.Plugins) {
-                const { FileOpener, Share } = window.Capacitor.Plugins;
-                if (FileOpener && typeof FileOpener.open === 'function') {
-                    try {
-                        await FileOpener.open({
-                            filePath: fileUri,
-                            contentType: 'application/pdf',
-                            openWithDefault: false
-                        });
-                        return true;
-                    } catch (e) {}
-                }
-                if (Share && typeof Share.share === 'function') {
-                    try {
-                        await Share.share({
-                            title: title,
-                            url: fileUri,
-                            dialogTitle: 'কিতাবটি ওপেন করার জন্য অ্যাপ বেছে নিন'
-                        });
-                        return true;
-                    } catch (e) {}
-                }
-            }
-            window.open(fallbackUrl, '_system');
-            return false;
-        }
-
-        async function downloadAndOpenPdf(idx, pdfUrl, title) {
-            const fullUrl = pdfUrl.startsWith('http') ? pdfUrl : `${REMOTE_BASE_URL}${pdfUrl}`;
-            const box = document.getElementById(`pdf-dl-box-${idx}`);
-            const fill = document.getElementById(`pdf-dl-fill-${idx}`);
-            const text = document.getElementById(`pdf-dl-text-${idx}`);
-            const badge = document.getElementById(`pdf-badge-${idx}`);
-            const linkBox = document.getElementById(`pdf-open-link-${idx}`);
-
-            const isCapacitorNative = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
-            if (!isCapacitorNative) {
-                window.open(fullUrl, '_blank', 'noopener,noreferrer');
-                return;
-            }
-
-            const { Filesystem } = window.Capacitor.Plugins;
-            const savedMap = getSavedKitabList();
-            const existing = savedMap[fullUrl];
-
-            if (existing && existing.path) {
-                try {
-                    const uriRes = await Filesystem.getUri({ path: existing.path, directory: 'CACHE' });
-                    if (uriRes && uriRes.uri) {
-                        if (linkBox) linkBox.style.display = 'block';
-                        await openExternalPdfFile(uriRes.uri, fullUrl, title);
-                        return;
-                    }
-                } catch (e) {}
-            }
-
-            if (!navigator.onLine) return alert("কিতাবটি প্রথমবার ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন।");
-
-            if (box) box.style.display = 'block';
-            if (fill) fill.style.width = '5%';
-            if (text) { text.style.color = 'var(--player-black)'; text.innerText = 'ডাউনলোড হচ্ছে... ০%'; }
-
-            let progListener = null;
-            try {
-                const cleanTitle = (title || 'kitab').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 45) || `kitab_${idx}`;
-                const fileName = `${cleanTitle}_${Date.now()}.pdf`;
-
-                if (typeof Filesystem.addListener === 'function') {
-                    progListener = await Filesystem.addListener('progress', (prog) => {
-                        if (prog && prog.contentLength > 0) {
-                            const pct = Math.min(99, Math.round((prog.bytes / prog.contentLength) * 100));
-                            const recMB = (prog.bytes / 1048576).toFixed(1);
-                            const totMB = (prog.contentLength / 1048576).toFixed(1);
-                            if (fill) fill.style.width = pct + '%';
-                            if (text) text.innerText = `ডাউনলোড হচ্ছে: ${toBnDigits(recMB)} MB / ${toBnDigits(totMB)} MB (${toBnDigits(pct)}%)`;
-                        }
-                    });
-                }
-
-                const dlRes = await Filesystem.downloadFile({ url: fullUrl, path: fileName, directory: 'CACHE', progress: true });
-                if (progListener && progListener.remove) { progListener.remove(); progListener = null; }
-
-                if (dlRes && dlRes.path) {
-                    const uriRes = await Filesystem.getUri({ path: fileName, directory: 'CACHE' });
-                    const fileUri = uriRes.uri || dlRes.path;
-                    saveKitabMetadata(fullUrl, { path: fileName, fileName: fileName, uri: fileUri });
-                    if (fill) fill.style.width = '100%';
-                    if (text) { text.style.color = '#15803d'; text.innerText = '✅ ডাউনলোড সম্পন্ন! অ্যাপ বেছে নিন...'; }
-                    if (badge) badge.innerText = '✅ ওপেন করুন ▶';
-                    if (linkBox) linkBox.style.display = 'block';
-                    await openExternalPdfFile(fileUri, fullUrl, title);
-                } else { throw new Error("Download failed"); }
-            } catch (err) {
-                if (progListener && progListener.remove) progListener.remove();
-                if (fill) fill.style.width = '0%';
-                if (text) { text.style.color = '#dc2626'; text.innerText = '❌ ডাউনলোড ব্যর্থ হয়েছে। নিচের লিংক থেকে খুলুন:'; }
-                if (linkBox) linkBox.style.display = 'block';
-            }
-        }
-
-        // নামাজের সময়সূচি
         function initDistrictDropdown() {
             const selectEl = document.getElementById('district-select');
             if (!selectEl) return;
@@ -1840,7 +1718,7 @@
             }
         }
 
-        // প্রবন্ধ ও কিতাব
+        // শুধু .txt প্রবন্ধ লোড ও রেন্ডার
         async function fetchContent() {
             const cachedSiteData = localStorage.getItem('user_cached_site_data');
             let hasCache = false;
@@ -1974,47 +1852,22 @@
         async function renderArticles(articles) {
             const container = document.getElementById('article-list');
             if (!container) return;
-            if (!articles || articles.length === 0) {
+
+            const txtArticles = (articles || []).filter(item => {
+                const isPdf = (item && item.type === 'pdf') || (item && item.file && item.file.toLowerCase().endsWith('.pdf'));
+                return !isPdf;
+            });
+
+            if (txtArticles.length === 0) {
                 container.className = 'status-box';
-                container.innerHTML = 'কোনো কিতাব বা প্রবন্ধ পাওয়া যায়নি।';
+                container.innerHTML = 'কোনো প্রবন্ধ পাওয়া যায়নি।';
                 return;
             }
             container.className = '';
-            const savedKitabs = getSavedKitabList();
             let html = '';
 
-            for (let idx = 0; idx < articles.length; idx++) {
-                const item = articles[idx];
-                const isPdf = (item.type === 'pdf') || (item.file && item.file.toLowerCase().endsWith('.pdf'));
-
-                if (isPdf) {
-                    const pdfUrl = (item.file || '').replace(/'/g, "\\'");
-                    const fullUrl = item.file && item.file.startsWith('http') ? item.file : `${REMOTE_BASE_URL}${item.file || ''}`;
-                    const safeTitle = (item.title || 'কিতাব').replace(/'/g, "\\'");
-                    const isAlreadySaved = Boolean(savedKitabs[fullUrl]);
-
-                    html += `
-                        <div class="item-card" onclick="downloadAndOpenPdf(${idx}, '${pdfUrl}', '${safeTitle}')" style="cursor: pointer;">
-                            <div class="item-title">📕 ${item.title || 'শিরোনামহীন কিতাব'}</div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
-                                <span class="item-date">তারিখ: ${item.date || '—'} • PDF কিতাব</span>
-                                <span id="pdf-badge-${idx}" style="font-size: 13px; font-weight: bold; color: var(--green-primary);">${isAlreadySaved ? '✅ ওপেন করুন ▶' : '📥 ডাউনলোড ও পড়ুন'}</span>
-                            </div>
-                            <div id="pdf-dl-box-${idx}" class="dl-status-box">
-                                <div class="dl-progress-track"><div id="pdf-dl-fill-${idx}" class="dl-progress-fill"></div></div>
-                                <div id="pdf-dl-text-${idx}" style="font-weight: bold;">ডাউনলোড হচ্ছে...</div>
-                            </div>
-                            <div id="pdf-open-link-${idx}" style="display: ${isAlreadySaved ? 'block' : 'none'}; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border-subtle);" onclick="event.stopPropagation();">
-                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                    <button type="button" class="btn-gold" style="padding: 6px 12px; font-size: 12.5px;" onclick="downloadAndOpenPdf(${idx}, '${pdfUrl}', '${safeTitle}')">📲 Open With (অ্যাপ পপআপ)</button>
-                                    <a href="${fullUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; padding: 6px 12px; font-size: 12.5px; font-weight: bold; color: var(--green-primary); background: var(--green-soft); border: 1px solid var(--green-primary); border-radius: 8px; text-decoration: none;">🔗 সরাসরি লিংক</a>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    continue;
-                }
-
+            for (let idx = 0; idx < txtArticles.length; idx++) {
+                const item = txtArticles[idx];
                 let textContent = item.content || '';
                 if (item.file) {
                     const cacheKey = 'text_cache_' + item.file;
@@ -2051,7 +1904,6 @@
             updateArticleFontSizeUI();
         }
 
-        // মুহাসাবা
         const MUHASABA_ITEMS = [
             { id: 'tilawat', label: '১. কোরআন তেলাওয়াত' }, { id: 'daily_zikr', label: '২. দৈনন্দিন জিকির' },
             { id: 'durood_khatam', label: '৩. দুরুদ খতম করা' }, { id: 'hifz', label: '৪. কোরআন মুখস্ত করা' },
@@ -2123,7 +1975,6 @@
             reportEl.innerHTML = rowsHtml;
         }
 
-        // উমরি কাজা
         const WAQTS = [{ id: 'fajr', name: 'ফজর' }, { id: 'dhuhr', name: 'যোহর' }, { id: 'asr', name: 'আসর' }, { id: 'maghrib', name: 'মাগরিব' }, { id: 'isha', name: 'এশা' }, { id: 'witr', name: 'বিতর' }];
         function loadQazaData() { const s = localStorage.getItem('user_umri_qaza_data'); return s ? JSON.parse(s) : { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 }; }
         function saveQazaData(data) { localStorage.setItem('user_umri_qaza_data', JSON.stringify(data)); renderQazaCards(); }
