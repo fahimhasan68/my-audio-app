@@ -949,7 +949,7 @@
                     <button type="button" class="font-btn" onclick="changeArticleFontSize(1)">A+</button>
                 </div>
             </div>
-            <div id="article-list" class="status-box">প্রবন্ধ লোড হচ্ছে...</div>
+            <div id="article-list" class="status-box">প্রবন্ধ ও কিতাব লোড হচ্ছে...</div>
         </section>
 
         <section id="tab-prayer" class="tab-section">
@@ -976,6 +976,8 @@
                 </div>
                 <div class="muhasaba-quote-ref">— হযরত উমর ইবনুল খাত্তাব (রা.) [তিরমিযী: ২৪৫৯]</div>
             </div>
+
+            <!-- দৈনন্দিন মুহাসাবা -->
             <div class="item-card" style="border-top: 3px solid var(--gold-main);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                     <div class="item-title" style="font-size: 17px; width: auto;">📋 দৈনন্দিন মুহাসাবা</div>
@@ -985,13 +987,37 @@
                     আজকে আমল বাকি আছে: ৭টি
                 </div>
                 <div id="muhasaba-checklist"></div>
+
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                    <input type="text" id="new-muhasaba-input" class="form-input" style="margin-top: 0; flex: 1;" placeholder="নতুন মুহাসাবা অপশন লিখুন..." onkeydown="if(event.key==='Enter') addCustomMuhasabaOption()">
+                    <button type="button" class="btn-gold" style="padding: 8px 12px; white-space: nowrap;" onclick="addCustomMuhasabaOption()">+ যোগ</button>
+                </div>
             </div>
+
+            <!-- নিজের ত্রুটি চেকলিস্ট -->
+            <div class="item-card" style="border-top: 3px solid var(--gold-main);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <div class="item-title" style="font-size: 17px; width: auto;">⚠️ নিজের ত্রুটি</div>
+                    <span id="truti-status-badge" style="font-size: 12px; color: var(--text-muted); font-weight: bold;">আজকে: ০টি</span>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                    নিজের ত্রুটির পয়েন্ট যোগ করুন এবং যে ত্রুটিগুলো আজ হয়েছে বা চোখে পড়েছে সেগুলোতে টিক দিন।
+                </p>
+                <div id="truti-checklist"></div>
+
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                    <input type="text" id="new-truti-input" class="form-input" style="margin-top: 0; flex: 1;" placeholder="নতুন ত্রুটির অপশন লিখুন..." onkeydown="if(event.key==='Enter') addCustomTrutiOption()">
+                    <button type="button" class="btn-gold" style="padding: 8px 12px; white-space: nowrap;" onclick="addCustomTrutiOption()">+ যোগ</button>
+                </div>
+            </div>
+
+            <!-- পুরো মাসের মুহাসাবা ও ত্রুটি ড্যাশবোর্ড -->
             <div class="item-card" style="padding: 0; overflow: hidden; border-left: 4px solid var(--gold-main);">
                 <details id="monthly-muhasaba-details">
                     <summary style="padding: 14px 16px; list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
                         <div>
-                            <div style="font-size: 15.5px; font-weight: bold; color: var(--green-primary);">📅 পুরো মাসের মুহাসাবা ড্যাশবোর্ড</div>
-                            <div id="monthly-summary-subtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">কোন দিন কোন আমল বাকি আছে দেখতে ট্যাপ করুন</div>
+                            <div style="font-size: 15.5px; font-weight: bold; color: var(--green-primary);">📅 পুরো মাসের মুহাসাবা ও ত্রুটি ড্যাশবোর্ড</div>
+                            <div id="monthly-summary-subtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">কোন দিন কোন আমল বাকি ও কোন ত্রুটি ছিল দেখতে ট্যাপ করুন</div>
                         </div>
                         <span style="font-size: 13px; font-weight: bold; color: var(--green-primary);">দেখুন ▼</span>
                     </summary>
@@ -1051,7 +1077,7 @@
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
         const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v11";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v36";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v37";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1989,74 +2015,286 @@
             updateArticleFontSizeUI();
         }
 
-        const MUHASABA_ITEMS = [
-            { id: 'tilawat', label: '১. কোরআন তেলাওয়াত' }, { id: 'daily_zikr', label: '২. দৈনন্দিন জিকির' },
-            { id: 'durood_khatam', label: '৩. দুরুদ খতম করা' }, { id: 'hifz', label: '৪. কোরআন মুখস্ত করা' },
-            { id: 'quran_tafseer', label: '৫. কোরআন বোঝার চেষ্টা করা' }, { id: 'hadith_study', label: '৬. হাদিস বোঝার চেষ্টা করা' },
-            { id: 'akabir_sirat', label: '৭. আকাবির বড়দের জীবনী পড়া' }
+        // মুহাসাবা ও নিজের ত্রুটি
+        const DEFAULT_MUHASABA_ITEMS = [
+            { id: 'tilawat', label: '১. কোরআন তেলাওয়াত', isDefault: true },
+            { id: 'daily_zikr', label: '২. দৈনন্দিন জিকির', isDefault: true },
+            { id: 'durood_khatam', label: '৩. দুরুদ খতম করা', isDefault: true },
+            { id: 'hifz', label: '৪. কোরআন মুখস্ত করা', isDefault: true },
+            { id: 'quran_tafseer', label: '৫. কোরআন বোঝার চেষ্টা করা', isDefault: true },
+            { id: 'hadith_study', label: '৬. হাদিস বোঝার চেষ্টা করা', isDefault: true },
+            { id: 'akabir_sirat', label: '৭. আকাবির বড়দের জীবনী পড়া', isDefault: true }
         ];
+
+        const DEFAULT_TRUTI_ITEMS = [
+            { id: 'truti_ghibat', label: 'গীবত বা অপ্রয়োজনীয় কথা', isDefault: true },
+            { id: 'truti_time_waste', label: 'সময় অপচয়', isDefault: true },
+            { id: 'truti_anger', label: 'রাগ বা অস্থিরতা', isDefault: true }
+        ];
+
         function getTodayDateKey() {
             const now = new Date();
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
+
         function formatBanglaDate(dateKey) {
             const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
             const [y, m, d] = dateKey.split('-');
             return `${toBnDigits(parseInt(d))} ${bnMonths[parseInt(m) - 1]}, ${toBnDigits(y)}`;
         }
-        function loadMuhasabaLogs() { try { return JSON.parse(localStorage.getItem('user_daily_muhasaba_logs')) || {}; } catch (e) { return {}; } }
-        function saveMuhasabaLogs(logs) { localStorage.setItem('user_daily_muhasaba_logs', JSON.stringify(logs)); }
+
+        function loadCustomMuhasabaOptions() {
+            try { return JSON.parse(localStorage.getItem('user_custom_muhasaba_options')) || []; }
+            catch (e) { return []; }
+        }
+
+        function saveCustomMuhasabaOptions(list) {
+            localStorage.setItem('user_custom_muhasaba_options', JSON.stringify(list));
+        }
+
+        function getAllMuhasabaItems() {
+            return [...DEFAULT_MUHASABA_ITEMS, ...loadCustomMuhasabaOptions()];
+        }
+
+        function addCustomMuhasabaOption() {
+            const input = document.getElementById('new-muhasaba-input');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return alert("মুহাসাবার একটি অপশন লিখুন।");
+
+            const customList = loadCustomMuhasabaOptions();
+            customList.push({
+                id: 'custom_m_' + Date.now(),
+                label: val,
+                isDefault: false
+            });
+            saveCustomMuhasabaOptions(customList);
+            input.value = '';
+            renderMuhasabaUI();
+        }
+
+        function deleteCustomMuhasabaOption(event, itemId) {
+            event.stopPropagation();
+            if (!confirm("এই মুহাসাবা অপশনটি মুছে ফেলতে চান?")) return;
+            const filtered = loadCustomMuhasabaOptions().filter(item => item.id !== itemId);
+            saveCustomMuhasabaOptions(filtered);
+            renderMuhasabaUI();
+        }
+
+        function loadCustomTrutiOptions() {
+            try { return JSON.parse(localStorage.getItem('user_custom_truti_options')) || []; }
+            catch (e) { return []; }
+        }
+
+        function saveCustomTrutiOptions(list) {
+            localStorage.setItem('user_custom_truti_options', JSON.stringify(list));
+        }
+
+        function getAllTrutiItems() {
+            return [...DEFAULT_TRUTI_ITEMS, ...loadCustomTrutiOptions()];
+        }
+
+        function addCustomTrutiOption() {
+            const input = document.getElementById('new-truti-input');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return alert("ত্রুটির একটি অপশন লিখুন।");
+
+            const customList = loadCustomTrutiOptions();
+            customList.push({
+                id: 'custom_t_' + Date.now(),
+                label: val,
+                isDefault: false
+            });
+            saveCustomTrutiOptions(customList);
+            input.value = '';
+            renderMuhasabaUI();
+        }
+
+        function deleteCustomTrutiOption(event, itemId) {
+            event.stopPropagation();
+            if (!confirm("এই ত্রুটির অপশনটি মুছে ফেলতে চান?")) return;
+            const filtered = loadCustomTrutiOptions().filter(item => item.id !== itemId);
+            saveCustomTrutiOptions(filtered);
+            renderMuhasabaUI();
+        }
+
+        function loadMuhasabaLogs() {
+            try { return JSON.parse(localStorage.getItem('user_daily_muhasaba_logs')) || {}; }
+            catch (e) { return {}; }
+        }
+
+        function saveMuhasabaLogs(logs) {
+            localStorage.setItem('user_daily_muhasaba_logs', JSON.stringify(logs));
+        }
+
+        function loadTrutiLogs() {
+            try { return JSON.parse(localStorage.getItem('user_daily_truti_logs')) || {}; }
+            catch (e) { return {}; }
+        }
+
+        function saveTrutiLogs(logs) {
+            localStorage.setItem('user_daily_truti_logs', JSON.stringify(logs));
+        }
+
         function toggleMuhasabaItem(itemId) {
-            const todayKey = getTodayDateKey(), logs = loadMuhasabaLogs();
+            const todayKey = getTodayDateKey();
+            const logs = loadMuhasabaLogs();
             if (!logs[todayKey]) logs[todayKey] = {};
             logs[todayKey][itemId] = !logs[todayKey][itemId];
-            saveMuhasabaLogs(logs); renderMuhasabaUI();
+            saveMuhasabaLogs(logs);
+            renderMuhasabaUI();
         }
+
+        function toggleTrutiItem(itemId) {
+            const todayKey = getTodayDateKey();
+            const logs = loadTrutiLogs();
+            if (!logs[todayKey]) logs[todayKey] = {};
+            logs[todayKey][itemId] = !logs[todayKey][itemId];
+            saveTrutiLogs(logs);
+            renderMuhasabaUI();
+        }
+
         function renderMuhasabaUI() {
-            const todayKey = getTodayDateKey(), logs = loadMuhasabaLogs(), todayData = logs[todayKey] || {};
+            const todayKey = getTodayDateKey();
+            const logs = loadMuhasabaLogs();
+            const trutiLogs = loadTrutiLogs();
+            const todayData = logs[todayKey] || {};
+            const todayTrutiData = trutiLogs[todayKey] || {};
+            const allMuhasaba = getAllMuhasabaItems();
+            const allTruti = getAllTrutiItems();
+
             const dateEl = document.getElementById('muhasaba-today-date');
             if (dateEl) dateEl.innerText = formatBanglaDate(todayKey);
+
             let completedCount = 0;
-            MUHASABA_ITEMS.forEach(item => { if (todayData[item.id]) completedCount++; });
-            const remainingCount = MUHASABA_ITEMS.length - completedCount;
+            allMuhasaba.forEach(item => { if (todayData[item.id]) completedCount++; });
+            const remainingCount = allMuhasaba.length - completedCount;
+
             const statusBanner = document.getElementById('muhasaba-status-banner');
             if (statusBanner) {
                 if (remainingCount === 0) {
-                    statusBanner.style.background = '#dcfce7'; statusBanner.style.color = '#15803d'; statusBanner.style.borderColor = '#15803d';
+                    statusBanner.style.background = '#dcfce7';
+                    statusBanner.style.color = '#15803d';
+                    statusBanner.style.borderColor = '#15803d';
                     statusBanner.innerHTML = '🎉 আলহামদুলিল্লাহ! আজকের সবগুলো আমল সম্পন্ন হয়েছে।';
                 } else {
-                    statusBanner.style.background = 'var(--green-soft)'; statusBanner.style.color = 'var(--green-primary)'; statusBanner.style.borderColor = 'var(--green-primary)';
-                    statusBanner.innerHTML = `⏳ আজকে আমল বাকি আছে: <span style="font-size: 16px; color: #b45309;">${toBnDigits(remainingCount)}</span> টি (সম্পন্ন: ${toBnDigits(completedCount)}/${toBnDigits(MUHASABA_ITEMS.length)})`;
+                    statusBanner.style.background = 'var(--green-soft)';
+                    statusBanner.style.color = 'var(--green-primary)';
+                    statusBanner.style.borderColor = 'var(--green-primary)';
+                    statusBanner.innerHTML = `⏳ আজকে আমল বাকি আছে: <span style="font-size: 16px; color: #b45309;">${toBnDigits(remainingCount)}</span> টি (সম্পন্ন: ${toBnDigits(completedCount)}/${toBnDigits(allMuhasaba.length)})`;
                 }
             }
+
             const checklistEl = document.getElementById('muhasaba-checklist');
             if (checklistEl) {
-                checklistEl.innerHTML = MUHASABA_ITEMS.map(item => {
+                checklistEl.innerHTML = allMuhasaba.map(item => {
                     const isChecked = Boolean(todayData[item.id]);
-                    return `<div class="muhasaba-item ${isChecked ? 'checked' : ''}" onclick="toggleMuhasabaItem('${item.id}')"><div class="muhasaba-checkbox">${isChecked ? '✔' : ''}</div><div class="muhasaba-label">${item.label}</div></div>`;
+                    const delBtn = !item.isDefault
+                        ? `<button type="button" title="মুছুন" onclick="deleteCustomMuhasabaOption(event, '${item.id}')" style="background:transparent;border:none;color:#b91c1c;font-weight:bold;font-size:14px;padding:2px 6px;cursor:pointer;">✕</button>`
+                        : '';
+                    return `
+                        <div class="muhasaba-item ${isChecked ? 'checked' : ''}" onclick="toggleMuhasabaItem('${item.id}')">
+                            <div class="muhasaba-checkbox">${isChecked ? '✔' : ''}</div>
+                            <div class="muhasaba-label">${item.label}</div>
+                            ${delBtn}
+                        </div>
+                    `;
                 }).join('');
             }
-            renderMonthlyMuhasabaReport(logs);
+
+            let checkedTrutiCount = 0;
+            allTruti.forEach(item => { if (todayTrutiData[item.id]) checkedTrutiCount++; });
+            const trutiBadge = document.getElementById('truti-status-badge');
+            if (trutiBadge) {
+                trutiBadge.innerText = `আজকে: ${toBnDigits(checkedTrutiCount)}/${toBnDigits(allTruti.length)}টি`;
+            }
+
+            const trutiChecklistEl = document.getElementById('truti-checklist');
+            if (trutiChecklistEl) {
+                if (allTruti.length === 0) {
+                    trutiChecklistEl.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);padding:6px 2px;">কোনো ত্রুটির অপশন নেই। নিচে নতুন অপশন যোগ করুন।</div>`;
+                } else {
+                    trutiChecklistEl.innerHTML = allTruti.map(item => {
+                        const isChecked = Boolean(todayTrutiData[item.id]);
+                        const delBtn = !item.isDefault
+                            ? `<button type="button" title="মুছুন" onclick="deleteCustomTrutiOption(event, '${item.id}')" style="background:transparent;border:none;color:#b91c1c;font-weight:bold;font-size:14px;padding:2px 6px;cursor:pointer;">✕</button>`
+                            : '';
+                        return `
+                            <div class="muhasaba-item ${isChecked ? 'checked' : ''}" onclick="toggleTrutiItem('${item.id}')">
+                                <div class="muhasaba-checkbox">${isChecked ? '✔' : ''}</div>
+                                <div class="muhasaba-label">${item.label}</div>
+                                ${delBtn}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            renderMonthlyMuhasabaReport(logs, trutiLogs, allMuhasaba, allTruti);
         }
-        function renderMonthlyMuhasabaReport(logs) {
-            const reportEl = document.getElementById('monthly-muhasaba-report'), subTitleEl = document.getElementById('monthly-summary-subtitle');
+
+        function renderMonthlyMuhasabaReport(logs, trutiLogs, allMuhasaba, allTruti) {
+            const reportEl = document.getElementById('monthly-muhasaba-report');
+            const subTitleEl = document.getElementById('monthly-summary-subtitle');
             if (!reportEl) return;
-            const now = new Date(), year = now.getFullYear(), monthStr = String(now.getMonth() + 1).padStart(2, '0'), todayDate = now.getDate();
-            let totalDaysChecked = 0, totalAmalDone = 0, rowsHtml = '';
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const monthStr = String(now.getMonth() + 1).padStart(2, '0');
+            const todayDate = now.getDate();
+
+            let totalDaysChecked = 0;
+            let totalAmalDone = 0;
+            let totalTrutiMarked = 0;
+            let rowsHtml = '';
+
             for (let day = todayDate; day >= 1; day--) {
-                const dateKey = `${year}-${monthStr}-${String(day).padStart(2, '0')}`, dayRecord = logs[dateKey] || {};
-                const doneList = [], missedList = [];
-                MUHASABA_ITEMS.forEach(item => {
+                const dateKey = `${year}-${monthStr}-${String(day).padStart(2, '0')}`;
+                const dayRecord = logs[dateKey] || {};
+                const dayTrutiRecord = trutiLogs[dateKey] || {};
+
+                const doneList = [];
+                const missedList = [];
+                allMuhasaba.forEach(item => {
                     const cleanName = item.label.replace(/^[০-৯]+\.\s*/, '');
-                    if (dayRecord[item.id]) doneList.push(cleanName); else missedList.push(cleanName);
+                    if (dayRecord[item.id]) doneList.push(cleanName);
+                    else missedList.push(cleanName);
                 });
+
+                const markedTrutiList = [];
+                allTruti.forEach(item => {
+                    if (dayTrutiRecord[item.id]) markedTrutiList.push(item.label);
+                });
+
                 totalAmalDone += doneList.length;
-                if (doneList.length === MUHASABA_ITEMS.length) totalDaysChecked++;
+                totalTrutiMarked += markedTrutiList.length;
+                if (allMuhasaba.length > 0 && doneList.length === allMuhasaba.length) totalDaysChecked++;
+
                 const badgeColor = missedList.length === 0 ? '#15803d' : (doneList.length > 0 ? '#b45309' : '#dc2626');
                 const badgeBg = missedList.length === 0 ? '#dcfce7' : (doneList.length > 0 ? '#fef3c7' : '#fee2e2');
-                rowsHtml += `<div class="month-day-row"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong style="color:var(--green-primary);">${formatBanglaDate(dateKey)} ${day === todayDate ? '(আজ)' : ''}</strong><span style="background:${badgeBg};color:${badgeColor};font-weight:bold;font-size:11.5px;padding:2px 8px;border-radius:6px;">সম্পন্ন: ${toBnDigits(doneList.length)}/${toBnDigits(MUHASABA_ITEMS.length)}</span></div>${missedList.length === 0 ? `<div style="color:#15803d;font-size:12px;">✔ সবগুলো আমল আদায় করা হয়েছে</div>` : `<div style="color:#b91c1c;font-size:12px;line-height:1.5;">❌ বাকি ছিল: ${missedList.join(' • ')}</div>`}</div>`;
+
+                const trutiLineHtml = markedTrutiList.length > 0
+                    ? `<div style="color:#92400e;font-size:12px;margin-top:3px;line-height:1.45;">⚠️ ত্রুটি টিক: ${markedTrutiList.join(' • ')}</div>`
+                    : `<div style="color:var(--text-muted);font-size:11.5px;margin-top:3px;">⚠️ ত্রুটি টিক: নেই</div>`;
+
+                rowsHtml += `
+                    <div class="month-day-row">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                            <strong style="color:var(--green-primary);">${formatBanglaDate(dateKey)} ${day === todayDate ? '(আজ)' : ''}</strong>
+                            <span style="background:${badgeBg};color:${badgeColor};font-weight:bold;font-size:11.5px;padding:2px 8px;border-radius:6px;">সম্পন্ন: ${toBnDigits(doneList.length)}/${toBnDigits(allMuhasaba.length)}</span>
+                        </div>
+                        ${missedList.length === 0
+                            ? `<div style="color:#15803d;font-size:12px;">✔ সবগুলো আমল আদায় করা হয়েছে</div>`
+                            : `<div style="color:#b91c1c;font-size:12px;line-height:1.5;">❌ বাকি ছিল: ${missedList.join(' • ')}</div>`}
+                        ${trutiLineHtml}
+                    </div>
+                `;
             }
-            if (subTitleEl) subTitleEl.innerText = `চলতি মাসে সম্পন্ন: ${toBnDigits(totalAmalDone)}/${toBnDigits(todayDate * MUHASABA_ITEMS.length)} টি আমল (পূর্ণ দিন: ${toBnDigits(totalDaysChecked)} দিন)`;
+
+            if (subTitleEl) {
+                subTitleEl.innerText = `চলতি মাসে আমল: ${toBnDigits(totalAmalDone)}/${toBnDigits(todayDate * allMuhasaba.length)} | ত্রুটি টিক: ${toBnDigits(totalTrutiMarked)}টি (পূর্ণ দিন: ${toBnDigits(totalDaysChecked)} দিন)`;
+            }
             reportEl.innerHTML = rowsHtml;
         }
 
