@@ -30,6 +30,8 @@
 
         html, body {
             background-color: var(--cream-bg);
+            background-image: radial-gradient(rgba(22, 68, 49, 0.06) 1px, transparent 1px);
+            background-size: 16px 16px;
             color: var(--text-dark);
             display: flex;
             flex-direction: column;
@@ -46,6 +48,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
             flex-shrink: 0;
             gap: 8px;
         }
@@ -54,6 +57,7 @@
             font-size: 19px;
             font-weight: bold;
             color: var(--gold-text);
+            letter-spacing: 0.4px;
             white-space: nowrap;
         }
 
@@ -74,6 +78,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s;
             padding: 0;
             text-decoration: none;
             flex-shrink: 0;
@@ -82,6 +87,11 @@
         .header-icon-btn:active {
             background-color: var(--gold-main);
             color: var(--green-dark);
+            transform: scale(0.92);
+        }
+
+        .refresh-btn:active {
+            transform: rotate(180deg) scale(0.92);
         }
 
         main {
@@ -136,23 +146,16 @@
         .tab-section {
             display: none;
             width: 100%;
+            animation: fadeIn 0.2s ease;
         }
 
         .tab-section.active {
             display: block;
         }
 
-        .audio-guide-note {
-            background: var(--green-soft);
-            color: var(--green-primary);
-            border: 1px solid var(--green-primary);
-            border-radius: 10px;
-            padding: 9px 12px;
-            font-size: 12.5px;
-            font-weight: bold;
-            margin-bottom: 12px;
-            text-align: center;
-            line-height: 1.45;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .notice-slider-wrapper {
@@ -163,14 +166,16 @@
             margin-bottom: 12px;
             border: 1px solid var(--gold-main);
             background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-primary) 100%);
+            box-shadow: 0 3px 10px rgba(22, 68, 49, 0.12);
             touch-action: pan-y;
             user-select: none;
         }
 
         .notice-slides-track {
             display: flex;
-            transition: transform 0.35s ease;
+            transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
             width: 100%;
+            will-change: transform;
         }
 
         .notice-slide {
@@ -247,6 +252,7 @@
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.45);
             cursor: pointer;
+            transition: all 0.25s ease;
         }
 
         .slider-dot.active {
@@ -262,7 +268,7 @@
             border-radius: 12px;
             padding: 14px 16px;
             margin-bottom: 12px;
-            box-shadow: 0 2px 6px rgba(22, 68, 49, 0.05);
+            box-shadow: 0 2px 8px rgba(22, 68, 49, 0.06);
             width: 100%;
             text-align: left;
         }
@@ -271,6 +277,8 @@
             width: 100%;
             margin-top: 4px;
             margin-bottom: 12px;
+            background: transparent;
+            border: none;
         }
 
         .old-bayan-summary {
@@ -287,6 +295,7 @@
             justify-content: space-between;
             align-items: center;
             user-select: none;
+            box-shadow: 0 2px 8px rgba(22, 68, 49, 0.12);
         }
 
         .old-bayan-summary::-webkit-details-marker {
@@ -296,6 +305,7 @@
         .old-bayan-body {
             padding: 12px 0 0 0;
             width: 100%;
+            background: transparent;
         }
 
         .item-title {
@@ -325,6 +335,7 @@
             border-radius: 10px;
             margin-bottom: 12px;
             width: 100%;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
         }
 
         .font-btn {
@@ -336,6 +347,11 @@
             padding: 5px 12px;
             border-radius: 6px;
             cursor: pointer;
+        }
+
+        .font-btn:active {
+            background-color: var(--green-primary);
+            color: #ffffff;
         }
 
         .toc-floating-corner {
@@ -367,17 +383,20 @@
             background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-primary) 100%);
             color: var(--gold-text);
             border: 1.5px solid var(--gold-main);
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s;
             padding: 0;
             font-weight: bold;
             font-size: 14px;
         }
 
+        .toc-circle-btn:active,
         .toc-circle-btn.active-mode {
+            transform: scale(0.92);
             background: var(--gold-main);
             color: var(--green-dark);
         }
@@ -395,7 +414,7 @@
             background: #ffffff;
             border: 1.5px solid var(--gold-main);
             border-radius: 10px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
             white-space: normal;
             text-align: left;
             z-index: 50;
@@ -426,10 +445,6 @@
             background: #ffffff;
         }
 
-        .toc-list-item:last-child {
-            border-bottom: none;
-        }
-
         .toc-list-item.is-sub {
             padding-left: 22px;
             font-size: 12.5px;
@@ -437,8 +452,9 @@
         }
 
         .book-chapter-heading {
-            background: var(--green-soft);
+            background: linear-gradient(135deg, var(--green-soft) 0%, #ffffff 100%);
             border-left: 4px solid var(--gold-main);
+            border-bottom: 1px solid var(--border-subtle);
             color: var(--green-dark);
             font-size: 1.08em;
             font-weight: bold;
@@ -475,42 +491,16 @@
             cursor: pointer;
         }
 
-        /* অডিও কার্ড কন্ট্রোল (ডাউনলোডের আগে শুধু ডাউনলোড বাটন, পরে প্লে প্যানেল) */
-        .audio-card-footer {
-            margin-top: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .btn-download-action {
-            background: linear-gradient(135deg, var(--green-primary) 0%, var(--green-dark) 100%);
-            color: var(--gold-text);
-            border: 1px solid var(--gold-main);
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .btn-download-action:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
+        /* মিনিমালিস্ট মিডিয়া প্লেয়ার */
         .minimal-player {
-            margin-top: 12px;
-            padding-top: 4px;
+            margin-top: 14px;
+            padding: 4px 2px 2px 2px;
             background: #ffffff;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
             width: 100%;
+            overflow: hidden;
         }
 
         .minimal-seek-slider {
@@ -552,6 +542,8 @@
             color: #52525b;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .minimal-right-slot {
@@ -574,12 +566,18 @@
         }
 
         .btn-minimal-icon:active {
+            transform: scale(0.86);
             background-color: rgba(0, 0, 0, 0.06);
         }
 
+        .btn-minimal-icon:disabled {
+            opacity: 0.45;
+            cursor: wait;
+        }
+
         .btn-minimal-play {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             background: var(--player-black);
             color: #ffffff;
@@ -588,8 +586,13 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
             padding: 0;
             flex-shrink: 0;
+        }
+
+        .btn-minimal-play:active {
+            transform: scale(0.91);
         }
 
         .btn-gold {
@@ -617,7 +620,7 @@
 
         .dl-status-box {
             display: none;
-            margin-top: 8px;
+            margin-top: 4px;
             background: #f4f4f5;
             border: 1px solid #d4d4d8;
             border-radius: 6px;
@@ -639,7 +642,7 @@
             height: 100%;
             width: 0%;
             background: var(--green-primary);
-            transition: width 0.2s ease;
+            transition: width 0.25s ease;
         }
 
         .muhasaba-quote-card {
@@ -895,9 +898,6 @@
                 <div id="notice-slides-track" class="notice-slides-track"></div>
                 <div id="notice-slider-dots" class="slider-dots"></div>
             </div>
-            <div class="audio-guide-note">
-                📌 আগে ডাউনলোড করুন, তারপর প্লে বাটনে চাপুন।
-            </div>
             <div id="audio-list" class="status-box">বয়ান তালিকা লোড হচ্ছে...</div>
             <div id="old-audio-dropdown-wrapper"></div>
         </section>
@@ -1012,8 +1012,8 @@
         const GH_REPO = "my-audio-app";
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
-        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v10";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v30";
+        const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v11";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v32";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1033,7 +1033,7 @@
         const SVG_PAUSE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
         const SVG_SEEK_BACK = `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>`;
         const SVG_SEEK_FWD = `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>`;
-        const SVG_DOWNLOAD = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+        const SVG_DOWNLOAD = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
         const SVG_SPINNER = `<svg class="spin-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
         const SVG_TRASH = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
         const SVG_ROTATE_PHONE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16.47 2.53a9 9 0 0 1 5 5"/><polyline points="21 3 21.5 7.5 17 7"/><path d="M7.53 21.47a9 9 0 0 1-5-5"/><polyline points="3 21 2.5 16.5 7 17"/><rect x="7" y="5" width="10" height="14" rx="2" transform="rotate(-35 12 12)"/></svg>`;
@@ -1168,7 +1168,7 @@
         }
 
         // =========================================================================
-        // ১. লোকাল ফাইলের মতো স্মুথ প্লেব্যাক (শুধুমাত্র সেভ করা ফাইলের জন্য)
+        // ১. ডিরেক্ট স্ট্রিমিং ও অফলাইন সেভ প্লেয়ার
         // =========================================================================
         function releaseActiveBlob() {
             if (activeBlobUrl) {
@@ -1211,12 +1211,11 @@
 
             const savedName = audio.dataset.savedName || '';
             const rawUrl = audio.dataset.origUrl || '';
-
-            // সেভ করা না থাকলে কোনো প্লে হবে না
-            if (!savedName && (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem)) {
-                alert("আগে ডাউনলোড করুন, তারপর প্লে বাটনে চাপুন।");
-                return;
-            }
+            const isNativeApp = Boolean(
+                window.Capacitor &&
+                window.Capacitor.Plugins &&
+                window.Capacitor.Plugins.Filesystem
+            );
 
             pauseOtherAudios(uid);
 
@@ -1226,28 +1225,26 @@
                 return;
             }
 
-            // একই ফাইল আগে থেকেই Blob হিসেবে রেডি থাকলে সাথে সাথে প্লে
-            if (activeBlobKey === savedName && activeBlobUrl) {
-                if (!audio.src || audio.src !== activeBlobUrl) {
-                    audio.src = activeBlobUrl;
-                }
-                try {
-                    await audio.play();
-                    if (btn) btn.innerHTML = SVG_PAUSE;
-                    return;
-                } catch (e) {}
-            }
-
             if (btn) btn.innerHTML = SVG_SPINNER;
 
             try {
-                const isMp3 = savedName.toLowerCase().endsWith('.mp3') || rawUrl.toLowerCase().endsWith('.mp3');
-                const mimeType = isMp3 ? 'audio/mpeg' : 'audio/ogg; codecs=opus';
+                // ১. অফলাইনে সেভ করা থাকলে লোকাল Blob থেকে প্লে
+                if (savedName && isNativeApp) {
+                    if (activeBlobKey === savedName && activeBlobUrl) {
+                        if (!audio.src || audio.src !== activeBlobUrl) {
+                            audio.src = activeBlobUrl;
+                        }
+                        await audio.play();
+                        if (btn) btn.innerHTML = SVG_PAUSE;
+                        return;
+                    }
 
-                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                     const { Filesystem } = window.Capacitor.Plugins;
                     const readRes = await Filesystem.readFile({ path: savedName, directory: 'DATA' });
                     if (!readRes || !readRes.data) throw new Error("ফাইলটি পড়া যায়নি।");
+
+                    const isMp3 = savedName.toLowerCase().endsWith('.mp3') || rawUrl.toLowerCase().endsWith('.mp3');
+                    const mimeType = isMp3 ? 'audio/mpeg' : 'audio/ogg; codecs=opus';
 
                     releaseActiveBlob();
                     const blob = base64ToBlob(readRes.data, mimeType);
@@ -1261,13 +1258,17 @@
                     return;
                 }
 
-                // ব্রাউজার/পিসি ফোলব্যাক
-                if (!audio.src) audio.src = rawUrl;
+                // ২. সেভ করা না থাকলে সরাসরি স্ট্রিম URL থেকে ডাউনলোড ছাড়াই প্লে
+                if (!rawUrl) throw new Error("Missing stream URL");
+                if (audio.getAttribute('src') !== rawUrl) {
+                    audio.src = rawUrl;
+                    audio.load();
+                }
                 await audio.play();
                 if (btn) btn.innerHTML = SVG_PAUSE;
             } catch (err) {
                 if (btn) btn.innerHTML = SVG_PLAY;
-                alert("অডিওটি প্লে করা যাচ্ছে না। আবার ডাউনলোড করে চেষ্টা করুন।");
+                alert("সরাসরি স্ট্রিম প্লে করা যাচ্ছে না। চাইলে ডাউনলোড বাটনে চেপে অফলাইনে সেভ করে শুনুন।");
             }
         }
 
@@ -1341,7 +1342,7 @@
         }
 
         // =========================================================================
-        // ২. কোনো পারমিশন ছাড়াই অ্যাপের নিজস্ব স্টোরেজে (DATA) ডাউনলোড
+        // ২. অফলাইন ডাউনলোড (অ্যাপের নিজস্ব DATA স্টোরেজে)
         // =========================================================================
         async function saveAudioInApp(url, fileName, uid) {
             if (!navigator.onLine) return alert("ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন।");
@@ -1353,7 +1354,7 @@
 
             if (!btn || btn.disabled) return;
             btn.disabled = true;
-            btn.innerHTML = `${SVG_SPINNER} <span>ডাউনলোড হচ্ছে...</span>`;
+            btn.innerHTML = SVG_SPINNER;
             if (box) box.style.display = "block";
             if (fill) fill.style.width = "3%";
             if (text) { text.style.color = "var(--player-black)"; text.innerText = "ডাউনলোড শুরু হচ্ছে..."; }
@@ -1394,7 +1395,7 @@
                     if (dlResult && dlResult.path) {
                         saveAudioMetadata({ name: fileName, url: url, safeName: safeFileName, localUri: dlResult.path });
                         if (fill) fill.style.width = "100%";
-                        if (text) { text.style.color = "#15803d"; text.innerText = "✅ সেভ সম্পন্ন! এবার প্লে করুন।"; }
+                        if (text) { text.style.color = "#15803d"; text.innerText = "✅ সেভ সম্পন্ন!"; }
                         setTimeout(() => { isAudioLoaded = false; fetchAudiosFromArchive(); }, 450);
                         return;
                     }
@@ -1407,14 +1408,14 @@
 
                 saveAudioMetadata({ name: fileName, url: url, safeName: url });
                 if (fill) fill.style.width = "100%";
-                if (text) { text.style.color = "#15803d"; text.innerText = "✅ সেভ সম্পন্ন! এবার প্লে করুন।"; }
+                if (text) { text.style.color = "#15803d"; text.innerText = "✅ সেভ সম্পন্ন!"; }
                 setTimeout(() => { isAudioLoaded = false; fetchAudiosFromArchive(); }, 450);
 
             } catch (error) {
                 if (progListener && progListener.remove) progListener.remove();
                 if (fill) fill.style.width = "0%";
                 if (text) { text.style.color = "#dc2626"; text.innerText = "❌ ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"; }
-                btn.innerHTML = `${SVG_DOWNLOAD} <span>ডাউনলোড</span>`;
+                btn.innerHTML = SVG_DOWNLOAD;
                 btn.disabled = false;
             }
         }
@@ -1573,13 +1574,15 @@
             const fileUrl = file.url || (savedItem && savedItem.url) || '';
             const isSaved = Boolean(savedItem && savedItem.safeName);
             const savedName = isSaved ? savedItem.safeName : '';
-            const isNativeApp = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
-            const showPlayer = isSaved || !isNativeApp;
-
             const safeTitleArg = file.name.replace(/'/g, "\\'");
 
-            const actionAreaHtml = showPlayer
-                ? `
+            const rightSlotControls = isSaved
+                ? `<button type="button" class="btn-minimal-icon" title="মুছে ফেলুন" onclick="deleteOfflineAudio('${fileUrl}', '${safeTitleArg}', '${uid}')">${SVG_TRASH}</button>`
+                : `<button type="button" class="btn-minimal-icon" id="dl-btn-${uid}" title="অফলাইনে ডাউনলোড করুন" onclick="saveAudioInApp('${fileUrl}', '${safeTitleArg}', '${uid}')">${SVG_DOWNLOAD}</button>`;
+
+            return `
+                <div class="item-card">
+                    <div class="item-title">🎙️ ${displayTitle}</div>
                     <div class="minimal-player">
                         <audio id="audio-el-${uid}" preload="none" data-orig-url="${fileUrl}" data-saved-name="${savedName}"
                             ontimeupdate="onAudioTimeUpdate('${uid}')"
@@ -1593,29 +1596,13 @@
                             <button type="button" class="btn-minimal-icon" title="১০ সেকেন্ড পেছনে" onclick="seekAudioStep('${uid}', -10)">${SVG_SEEK_BACK}</button>
                             <button type="button" class="btn-minimal-play" id="play-btn-${uid}" title="প্লে / পজ" onclick="togglePlayAudio('${uid}')">${SVG_PLAY}</button>
                             <button type="button" class="btn-minimal-icon" title="১০ সেকেন্ড সামনে" onclick="seekAudioStep('${uid}', 10)">${SVG_SEEK_FWD}</button>
-                            <div class="minimal-right-slot">
-                                ${isSaved ? `<button type="button" class="btn-minimal-icon" title="মুছে ফেলুন" onclick="deleteOfflineAudio('${fileUrl}', '${safeTitleArg}', '${uid}')">${SVG_TRASH}</button>` : ''}
-                            </div>
+                            <div class="minimal-right-slot">${rightSlotControls}</div>
+                        </div>
+                        <div id="dl-box-${uid}" class="dl-status-box">
+                            <div class="dl-progress-track"><div id="dl-fill-${uid}" class="dl-progress-fill"></div></div>
+                            <div id="dl-text-${uid}" style="font-weight: bold;">ডাউনলোড হচ্ছে... ০%</div>
                         </div>
                     </div>
-                `
-                : `
-                    <div class="audio-card-footer">
-                        <button type="button" class="btn-download-action" id="dl-btn-${uid}" onclick="saveAudioInApp('${fileUrl}', '${safeTitleArg}', '${uid}')">
-                            ${SVG_DOWNLOAD}
-                            <span>ডাউনলোড</span>
-                        </button>
-                    </div>
-                    <div id="dl-box-${uid}" class="dl-status-box">
-                        <div class="dl-progress-track"><div id="dl-fill-${uid}" class="dl-progress-fill"></div></div>
-                        <div id="dl-text-${uid}" style="font-weight: bold;">ডাউনলোড হচ্ছে... ০%</div>
-                    </div>
-                `;
-
-            return `
-                <div class="item-card">
-                    <div class="item-title">🎙️ ${displayTitle}</div>
-                    ${actionAreaHtml}
                 </div>
             `;
         }
@@ -1628,7 +1615,7 @@
             const savedList = getSavedAudioList();
             container.className = '';
             let headerNotice = isOfflineMode 
-                ? `<div style="background: var(--green-soft); color: var(--green-primary); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 12px; border: 1px solid var(--green-primary);">📴 অফলাইন মোড: ডাউনলোড করা বয়ানসমূহ শুনতে পারবেন</div>` 
+                ? `<div style="background: var(--green-soft); color: var(--green-primary); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 12px; border: 1px solid var(--green-primary);">📴 অফলাইন মোড: সেভ করা বয়ানসমূহ শুনতে পারবেন</div>` 
                 : '';
 
             const cardsHtml = files.map((file, idx) => buildSingleAudioCardHtml(file, `main_${idx}`, savedList));
