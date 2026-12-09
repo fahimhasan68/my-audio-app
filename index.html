@@ -445,6 +445,10 @@
             background: #ffffff;
         }
 
+        .toc-list-item:last-child {
+            border-bottom: none;
+        }
+
         .toc-list-item.is-sub {
             padding-left: 22px;
             font-size: 12.5px;
@@ -1013,7 +1017,7 @@
         const REMOTE_BASE_URL = `https://${GH_OWNER}.github.io/${GH_REPO}/`;
         const DATA_URL = "data.json";
         const AUDIO_CACHE_NAME = "deeni-mehonot-saved-audios-v11";
-        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v32";
+        const APP_SHELL_CACHE = "deeni-mehonot-app-shell-v34";
         
         let currentActiveTab = sessionStorage.getItem('active_app_tab') || 'audio';
         if (currentActiveTab === 'notices') currentActiveTab = 'audio';
@@ -1228,7 +1232,6 @@
             if (btn) btn.innerHTML = SVG_SPINNER;
 
             try {
-                // ১. অফলাইনে সেভ করা থাকলে লোকাল Blob থেকে প্লে
                 if (savedName && isNativeApp) {
                     if (activeBlobKey === savedName && activeBlobUrl) {
                         if (!audio.src || audio.src !== activeBlobUrl) {
@@ -1258,7 +1261,6 @@
                     return;
                 }
 
-                // ২. সেভ করা না থাকলে সরাসরি স্ট্রিম URL থেকে ডাউনলোড ছাড়াই প্লে
                 if (!rawUrl) throw new Error("Missing stream URL");
                 if (audio.getAttribute('src') !== rawUrl) {
                     audio.src = rawUrl;
@@ -1342,7 +1344,7 @@
         }
 
         // =========================================================================
-        // ২. অফলাইন ডাউনলোড (অ্যাপের নিজস্ব DATA স্টোরেজে)
+        // ২. অফলাইন অডিও ডাউনলোড
         // =========================================================================
         async function saveAudioInApp(url, fileName, uid) {
             if (!navigator.onLine) return alert("ডাউনলোড করার জন্য ইন্টারনেট সংযোগ চালু করুন।");
@@ -1637,7 +1639,7 @@
             }
         }
 
-        // PDF ডাউনলোড ও ওপেন
+        // PDF ডাউনলোড হয়ে Open With পপআপ ও সরাসরি লিংক
         function getSavedKitabList() {
             try { return JSON.parse(localStorage.getItem('user_kitab_external_pdfs_v1')) || {}; }
             catch (e) { return {}; }
@@ -1652,10 +1654,24 @@
             if (window.Capacitor && window.Capacitor.Plugins) {
                 const { FileOpener, Share } = window.Capacitor.Plugins;
                 if (FileOpener && typeof FileOpener.open === 'function') {
-                    try { await FileOpener.open({ filePath: fileUri, contentType: 'application/pdf' }); return true; } catch (e) {}
+                    try {
+                        await FileOpener.open({
+                            filePath: fileUri,
+                            contentType: 'application/pdf',
+                            openWithDefault: false
+                        });
+                        return true;
+                    } catch (e) {}
                 }
                 if (Share && typeof Share.share === 'function') {
-                    try { await Share.share({ title: title, url: fileUri, dialogTitle: 'কিতাবটি পড়ার জন্য PDF রিডার বেছে নিন' }); return true; } catch (e) {}
+                    try {
+                        await Share.share({
+                            title: title,
+                            url: fileUri,
+                            dialogTitle: 'কিতাবটি ওপেন করার জন্য অ্যাপ বেছে নিন'
+                        });
+                        return true;
+                    } catch (e) {}
                 }
             }
             window.open(fallbackUrl, '_system');
@@ -1668,6 +1684,7 @@
             const fill = document.getElementById(`pdf-dl-fill-${idx}`);
             const text = document.getElementById(`pdf-dl-text-${idx}`);
             const badge = document.getElementById(`pdf-badge-${idx}`);
+            const linkBox = document.getElementById(`pdf-open-link-${idx}`);
 
             const isCapacitorNative = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
             if (!isCapacitorNative) {
@@ -1681,10 +1698,10 @@
 
             if (existing && existing.path) {
                 try {
-                    const uriRes = await Filesystem.getUri({ path: existing.path, directory: 'DATA' });
+                    const uriRes = await Filesystem.getUri({ path: existing.path, directory: 'CACHE' });
                     if (uriRes && uriRes.uri) {
-                        const opened = await openExternalPdfFile(uriRes.uri, fullUrl, title);
-                        if (!opened) alert(`কিতাবটি সেভ করা আছে।\nফাইল: ${existing.fileName}`);
+                        if (linkBox) linkBox.style.display = 'block';
+                        await openExternalPdfFile(uriRes.uri, fullUrl, title);
                         return;
                     }
                 } catch (e) {}
@@ -1694,11 +1711,12 @@
 
             if (box) box.style.display = 'block';
             if (fill) fill.style.width = '5%';
-            if (text) { text.style.color = 'var(--player-black)'; text.innerText = 'ডাউনলোড হচ্ছে...'; }
+            if (text) { text.style.color = 'var(--player-black)'; text.innerText = 'ডাউনলোড হচ্ছে... ০%'; }
 
             let progListener = null;
             try {
-                const fileName = `kitab_${idx}_${Date.now()}.pdf`;
+                const cleanTitle = (title || 'kitab').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 45) || `kitab_${idx}`;
+                const fileName = `${cleanTitle}_${Date.now()}.pdf`;
 
                 if (typeof Filesystem.addListener === 'function') {
                     progListener = await Filesystem.addListener('progress', (prog) => {
@@ -1712,21 +1730,24 @@
                     });
                 }
 
-                const dlRes = await Filesystem.downloadFile({ url: fullUrl, path: fileName, directory: 'DATA', progress: true });
+                const dlRes = await Filesystem.downloadFile({ url: fullUrl, path: fileName, directory: 'CACHE', progress: true });
                 if (progListener && progListener.remove) { progListener.remove(); progListener = null; }
 
                 if (dlRes && dlRes.path) {
-                    const uriRes = await Filesystem.getUri({ path: fileName, directory: 'DATA' });
-                    saveKitabMetadata(fullUrl, { path: fileName, fileName: fileName, uri: uriRes.uri || dlRes.path });
+                    const uriRes = await Filesystem.getUri({ path: fileName, directory: 'CACHE' });
+                    const fileUri = uriRes.uri || dlRes.path;
+                    saveKitabMetadata(fullUrl, { path: fileName, fileName: fileName, uri: fileUri });
                     if (fill) fill.style.width = '100%';
-                    if (text) { text.style.color = '#15803d'; text.innerText = '✅ সেভ সম্পন্ন!'; }
+                    if (text) { text.style.color = '#15803d'; text.innerText = '✅ ডাউনলোড সম্পন্ন! অ্যাপ বেছে নিন...'; }
                     if (badge) badge.innerText = '✅ ওপেন করুন ▶';
-                    await openExternalPdfFile(uriRes.uri || dlRes.path, fullUrl, title);
+                    if (linkBox) linkBox.style.display = 'block';
+                    await openExternalPdfFile(fileUri, fullUrl, title);
                 } else { throw new Error("Download failed"); }
             } catch (err) {
                 if (progListener && progListener.remove) progListener.remove();
                 if (fill) fill.style.width = '0%';
-                if (text) { text.style.color = '#dc2626'; text.innerText = '❌ ডাউনলোড ব্যর্থ হয়েছে।'; }
+                if (text) { text.style.color = '#dc2626'; text.innerText = '❌ ডাউনলোড ব্যর্থ হয়েছে। নিচের লিংক থেকে খুলুন:'; }
+                if (linkBox) linkBox.style.display = 'block';
             }
         }
 
@@ -1982,6 +2003,12 @@
                             <div id="pdf-dl-box-${idx}" class="dl-status-box">
                                 <div class="dl-progress-track"><div id="pdf-dl-fill-${idx}" class="dl-progress-fill"></div></div>
                                 <div id="pdf-dl-text-${idx}" style="font-weight: bold;">ডাউনলোড হচ্ছে...</div>
+                            </div>
+                            <div id="pdf-open-link-${idx}" style="display: ${isAlreadySaved ? 'block' : 'none'}; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border-subtle);" onclick="event.stopPropagation();">
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button type="button" class="btn-gold" style="padding: 6px 12px; font-size: 12.5px;" onclick="downloadAndOpenPdf(${idx}, '${pdfUrl}', '${safeTitle}')">📲 Open With (অ্যাপ পপআপ)</button>
+                                    <a href="${fullUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; padding: 6px 12px; font-size: 12.5px; font-weight: bold; color: var(--green-primary); background: var(--green-soft); border: 1px solid var(--green-primary); border-radius: 8px; text-decoration: none;">🔗 সরাসরি লিংক</a>
+                                </div>
                             </div>
                         </div>
                     `;
